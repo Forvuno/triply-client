@@ -77,20 +77,19 @@ TypeScript is configured with `@/*` mapping to the project root (via `tsconfig.j
 
 Documented in `.github/copilot/DESIGN_SYSTEM.md`. Key values to use consistently:
 
+**Look:** photo-led. City photos come from the backend (`imageUrl`, S3); without one, use `getCityColor`. Keep icons next to facts and choices.
+
 **Colors:**
-- Primary gradient: `#6366f1` → `#8b5cf6`
+- Primary: `#6366f1`, brand dark: `#4338ca`
 - Background: `#f8f9fa`, Surface: `#ffffff`
 - Text primary: `#1f2937`, Text secondary: `#6b7280`
 
 **Spacing:** 8px grid system (4, 8, 12, 16, 20, 24, 32, 40, 48px)
 
-**Border radius:** 8px (small) / 16px (standard) / 20px (hero sections)
+**Border radius:** 16px (inputs) / 20px (cards, photo tiles) / 28px (buttons)
 
 **Touch targets:** minimum 44px for all interactive elements
 
-**Shadows:**
-- Medium: `0px 2px 8px rgba(0,0,0,0.05)`
-- Heavy: `0px 4px 16px rgba(0,0,0,0.1)`
-- Colored: `0px 4px 16px rgba(99,102,241,0.3)`
+**Shadows:** none on cards and buttons.
 
-Reusable UI primitives are in `components/ui/` (Button, Card, SearchBar, FloatingActionButton, Notification, IconSymbol).
+Reusable UI primitives are in `components/ui/` (PhotoScreen, CityPhoto, IconText, Button, TextField, ScreenHeader, RouteLine, SearchBar).

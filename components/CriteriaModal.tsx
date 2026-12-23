@@ -1,13 +1,14 @@
-import { usePlaceholderColor } from '@/hooks/usePlaceholderColor'
+import Button from '@/components/ui/Button'
+import PhotoScreen from '@/components/ui/PhotoScreen'
+import TextField from '@/components/ui/TextField'
+import Colors from '@/constants/Colors'
 import { Criteria } from '@/services/recommendation/types'
 import React, { useCallback, useState } from 'react'
 import {
 	Alert,
 	Modal,
-	ScrollView,
 	StyleSheet,
 	Text,
-	TextInput,
 	TouchableOpacity,
 	View,
 } from 'react-native'
@@ -16,6 +17,7 @@ import { City } from '../services/city/types'
 interface CriteriaModalProps {
 	visible: boolean
 	city: City | null
+	criterias?: Criteria[]
 	initialData?: {
 		budget: number
 		duration: number
@@ -32,6 +34,7 @@ interface CriteriaModalProps {
 	) => void
 }
 
+const palette = Colors.light
 const MAX_DURATION_DAYS = 15
 
 export default function CriteriaModal({
@@ -42,7 +45,6 @@ export default function CriteriaModal({
 	onClose,
 	onSubmit,
 }: CriteriaModalProps) {
-	const placeholderColor = usePlaceholderColor()
 	const [budget, setBudget] = useState('')
 	const [duration, setDuration] = useState('')
 	const [selectedCriterias, setSelectedCriterias] = useState<Criteria[]>([])
@@ -178,6 +180,14 @@ export default function CriteriaModal({
 		resetForm()
 	}
 
+	const criteriasByCategory = recommendationCriterias.reduce(
+		(acc, criteria) => {
+			;(acc[criteria.category] ??= []).push(criteria)
+			return acc
+		},
+		{} as Record<string, Criteria[]>,
+	)
+
 	const getCategoryColor = (category: string): string => {
 		const colors = {
 			parks_gardens: '#4CAF50',
@@ -199,99 +209,58 @@ export default function CriteriaModal({
 			presentationStyle="fullScreen"
 			onRequestClose={handleClose}
 		>
-			<View style={styles.modalContainer}>
-				{/* <View style={styles.modalHeader}>
-					<Text style={styles.modalTitle}>Add City Details</Text>
-					<TouchableOpacity
-						style={styles.closeButton}
-						onPress={handleClose}
-					>
-						<Text style={styles.closeButtonText}>✕</Text>
-					</TouchableOpacity>
-				</View> */}
-
-				<ScrollView
-					style={styles.content}
-					contentContainerStyle={styles.scrollContent}
-					showsVerticalScrollIndicator={false}
-					keyboardShouldPersistTaps="handled"
-				>
-					<View style={styles.header}>
-						<Text style={styles.title}>Trip Details for</Text>
-						<Text style={styles.cityTitle}>
-							{city.name}, {city.country.name}
-						</Text>
-						<Text style={styles.subtitle}>
-							Plan your visit to this city within your overall
-							trip
-						</Text>
-					</View>
-
-					<View style={styles.section}>
-						<Text style={styles.label}>
-							Total Budget (per person)
-						</Text>
-						<Text style={styles.budgetNote}>
-							For activities, dining, and experiences only. Please
-							budget separately for accommodations and
-							transportation.
-						</Text>
-						<View style={styles.inputContainer}>
-							<TextInput
-								style={styles.textInputWithSuffix}
-								placeholder="0"
-								placeholderTextColor={placeholderColor}
-								value={budget}
-								onChangeText={handleBudgetChange}
-								keyboardType="decimal-pad"
-							/>
-							<Text style={styles.currencySymbol}>$</Text>
-						</View>
-					</View>
-
-					<View style={styles.section}>
-						<View style={styles.durationLabelRow}>
-							<Text style={[styles.label, styles.durationLabel]}>
-								Duration (days)
-							</Text>
-							<Text style={styles.durationLimitText}>
-								Max {MAX_DURATION_DAYS} days per city
-							</Text>
-						</View>
-						<TextInput
-							style={styles.textInput}
-							placeholder="0"
-							placeholderTextColor={placeholderColor}
-							value={duration}
-							onChangeText={handleDurationChange}
-							keyboardType="number-pad"
+			<PhotoScreen
+				inModal
+				city={city.name}
+				imageUrl={city.imageUrl}
+				heroHeight={260}
+				title={city.name}
+				subtitle={city.country.name}
+				footer={
+					<View style={styles.actions}>
+						<Button
+							title="Cancel"
+							variant="secondary"
+							size="large"
+							style={styles.action}
+							onPress={handleClose}
+						/>
+						<Button
+							title={initialData ? 'Save' : 'Add city'}
+							size="large"
+							style={styles.action}
+							onPress={handleSubmit}
 						/>
 					</View>
+				}
+			>
+				<View style={styles.content}>
+					<TextField
+						label="Budget per person, in dollars"
+						hint="For activities and food. Leave out hotels and transport."
+						value={budget}
+						onChangeText={handleBudgetChange}
+						keyboardType="decimal-pad"
+					/>
+					<TextField
+						label="Days"
+						hint={`Up to ${MAX_DURATION_DAYS} in one city.`}
+						value={duration}
+						onChangeText={handleDurationChange}
+						keyboardType="number-pad"
+					/>
 
-					<View style={styles.section}>
-						<Text style={styles.label}>Activities & Interests</Text>
-						<Text style={styles.subtitle}>
-							Select what you want to do in this city:
+					<View>
+						<Text
+							style={styles.sectionTitle}
+							accessibilityRole="header"
+						>
+							What do you want to do?
 						</Text>
 						{recommendationCriterias.length > 0 ? (
-							<View>
-								{Object.entries(
-									recommendationCriterias.reduce(
-										(acc, criteria) => {
-											const category = criteria.category
-											if (!acc[category]) {
-												acc[category] = []
-											}
-											acc[category].push(criteria)
-											return acc
-										},
-										{} as Record<string, Criteria[]>,
-									),
-								).map(([category, categoryCriterias]) => (
-									<View
-										key={category}
-										style={styles.categorySection}
-									>
+							Object.entries(criteriasByCategory).map(
+								([category, categoryCriterias]) => (
+									<View key={category} style={styles.category}>
 										<View style={styles.categoryHeader}>
 											<View
 												style={[
@@ -314,333 +283,91 @@ export default function CriteriaModal({
 											</Text>
 										</View>
 										<View style={styles.criteriaGrid}>
-											{categoryCriterias.map(
-												(criteria) => {
-													const isSelected =
-														selectedCriterias.some(
-															(r) =>
-																r.id ===
-																criteria.id,
-														)
-													return (
-														<TouchableOpacity
-															key={criteria.id}
-															style={[
-																styles.criteriaCard,
-																isSelected &&
-																	styles.criteriaCardSelected,
-															]}
-															onPress={() =>
-																handleCriteriaToggle(
-																	criteria,
-																)
+											{categoryCriterias.map((criteria) => {
+												const isSelected =
+													selectedCriterias.some(
+														(r) =>
+															r.id === criteria.id,
+													)
+												return (
+													<TouchableOpacity
+														key={criteria.id}
+														style={[
+															styles.criteriaCard,
+															isSelected &&
+																styles.criteriaCardSelected,
+														]}
+														onPress={() =>
+															handleCriteriaToggle(
+																criteria,
+															)
+														}
+														accessibilityRole="checkbox"
+														accessibilityState={{
+															checked: isSelected,
+														}}
+													>
+														<Text
+															style={
+																styles.criteriaIcon
 															}
 														>
-															<Text
-																style={
-																	styles.criteriaIcon
-																}
-															>
-																{criteria.icon}
-															</Text>
-															<Text
-																style={[
-																	styles.criteriaName,
-																	isSelected &&
-																		styles.criteriaNameSelected,
-																]}
-															>
-																{criteria.name}
-															</Text>
-															<Text
-																style={[
-																	styles.criteriaDescription,
-																	isSelected &&
-																		styles.criteriaDescriptionSelected,
-																]}
-															>
-																{
-																	criteria.description
-																}
-															</Text>
-														</TouchableOpacity>
-													)
-												},
-											)}
+															{criteria.icon}
+														</Text>
+														<Text
+															style={[
+																styles.criteriaName,
+																isSelected &&
+																	styles.criteriaNameSelected,
+															]}
+														>
+															{criteria.name}
+														</Text>
+														<Text
+															style={[
+																styles.criteriaDescription,
+																isSelected &&
+																	styles.criteriaDescriptionSelected,
+															]}
+														>
+															{criteria.description}
+														</Text>
+													</TouchableOpacity>
+												)
+											})}
 										</View>
 									</View>
-								))}
-							</View>
+								),
+							)
 						) : (
-							<Text style={styles.loadingText}>
+							<Text style={styles.secondaryText}>
 								Loading activities...
 							</Text>
 						)}
 					</View>
-				</ScrollView>
-
-				<View style={styles.fixedButtonContainer}>
-					<TouchableOpacity
-						style={styles.cancelButton}
-						onPress={handleClose}
-					>
-						<Text style={styles.cancelButtonText}>Cancel</Text>
-					</TouchableOpacity>
-					<TouchableOpacity
-						style={styles.submitButton}
-						onPress={handleSubmit}
-					>
-						<Text style={styles.submitButtonText}>{initialData ? 'Save Changes' : 'Add City'}</Text>
-					</TouchableOpacity>
 				</View>
-			</View>
+			</PhotoScreen>
 		</Modal>
 	)
 }
 
 const styles = StyleSheet.create({
-	modalContainer: {
-		flex: 1,
-		backgroundColor: '#f8f9fa',
-	},
-	modalHeader: {
-		flexDirection: 'row',
-		justifyContent: 'space-between',
-		alignItems: 'center',
-		paddingHorizontal: 24,
-		paddingVertical: 16,
-		backgroundColor: '#ffffff',
-		borderBottomWidth: 1,
-		borderBottomColor: '#e5e7eb',
-	},
-	modalTitle: {
-		fontSize: 18,
-		fontWeight: '700',
-		color: '#1f2937',
-	},
-	closeButton: {
-		width: 32,
-		height: 32,
-		borderRadius: 16,
-		backgroundColor: '#f3f4f6',
-		justifyContent: 'center',
-		alignItems: 'center',
-	},
-	closeButtonText: {
-		fontSize: 18,
-		color: '#6b7280',
-		fontWeight: '600',
-	},
-	container: {
-		flex: 1,
-		backgroundColor: '#f8f9fa',
-	},
 	content: {
-		flex: 1,
+		gap: 24,
 	},
-	scrollContent: {
-		padding: 24,
-		paddingBottom: 20,
-	},
-	header: {
-		alignItems: 'center',
-		marginBottom: 32,
-		paddingTop: 36,
-	},
-	title: {
-		fontSize: 18,
-		color: '#6b7280',
-		marginBottom: 8,
-		fontWeight: '500',
-	},
-	cityTitle: {
-		fontSize: 28,
-		fontWeight: '800',
-		color: '#1f2937',
-		textAlign: 'center',
-		letterSpacing: -0.5,
-	},
-	section: {
-		marginBottom: 32,
-	},
-	durationLabelRow: {
-		flexDirection: 'row',
-		justifyContent: 'space-between',
-		alignItems: 'center',
-		marginBottom: 8,
-	},
-	durationLabel: {
-		marginBottom: 0,
-	},
-	durationLimitText: {
-		fontSize: 12,
-		fontWeight: '600',
-		color: '#9ca3af',
-		textTransform: 'uppercase',
-		letterSpacing: 0.5,
-	},
-	label: {
-		fontSize: 18,
+	sectionTitle: {
+		fontSize: 22,
 		fontWeight: '700',
-		color: '#1f2937',
-		marginBottom: 8,
+		letterSpacing: -0.3,
+		color: palette.text,
 	},
-	budgetNote: {
-		fontSize: 13,
-		color: '#6b7280',
-		marginBottom: 12,
-		lineHeight: 18,
-		fontStyle: 'italic',
-	},
-	subtitle: {
-		fontSize: 15,
-		color: '#6b7280',
-		marginBottom: 16,
-		lineHeight: 22,
-	},
-	textInput: {
-		backgroundColor: '#fff',
-		borderRadius: 16,
-		paddingHorizontal: 20,
-		paddingVertical: 18,
-		fontSize: 16,
-		borderWidth: 1,
-		borderColor: '#f1f5f9',
-		shadowColor: '#000',
-		shadowOffset: { width: 0, height: 2 },
-		shadowOpacity: 0.05,
-		shadowRadius: 8,
-		elevation: 2,
-		color: '#1f2937',
-	},
-	inputContainer: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		backgroundColor: '#fff',
-		borderRadius: 16,
-		borderWidth: 1,
-		borderColor: '#f1f5f9',
-		shadowColor: '#000',
-		shadowOffset: { width: 0, height: 2 },
-		shadowOpacity: 0.05,
-		shadowRadius: 8,
-		elevation: 2,
-	},
-	textInputWithSuffix: {
-		flex: 1,
-		paddingHorizontal: 20,
-		paddingVertical: 18,
-		fontSize: 16,
-		backgroundColor: 'transparent',
-		color: '#1f2937',
-	},
-	currencySymbol: {
-		paddingHorizontal: 20,
-		fontSize: 16,
-		color: '#6b7280',
-		fontWeight: '600',
-	},
-	activitiesGrid: {
-		flexDirection: 'row',
-		flexWrap: 'wrap',
-		gap: 8,
-	},
-	activityChip: {
-		backgroundColor: '#fff',
-		paddingHorizontal: 20,
-		paddingVertical: 12,
-		borderRadius: 24,
-		borderWidth: 1,
-		borderColor: '#f1f5f9',
-		marginBottom: 12,
-		shadowColor: '#000',
-		shadowOffset: { width: 0, height: 1 },
-		shadowOpacity: 0.05,
-		shadowRadius: 4,
-		elevation: 2,
-	},
-	selectedChip: {
-		backgroundColor: '#6366f1',
-		borderColor: '#6366f1',
-		shadowColor: '#6366f1',
-		shadowOpacity: 0.3,
-	},
-	activityText: {
+	secondaryText: {
 		fontSize: 14,
-		color: '#1f2937',
-		fontWeight: '600',
+		lineHeight: 20,
+		color: palette.icon,
 	},
-	selectedText: {
-		color: '#fff',
-	},
-	fixedButtonContainer: {
-		flexDirection: 'row',
-		padding: 24,
-		paddingBottom: 40,
-		gap: 16,
-		borderTopWidth: 1,
-		borderTopColor: '#e5e7eb',
-		backgroundColor: '#ffffff',
-		shadowColor: '#000',
-		shadowOffset: { width: 0, height: -2 },
-		shadowOpacity: 0.1,
-		shadowRadius: 8,
-		elevation: 5,
-	},
-	buttonContainer: {
-		flexDirection: 'row',
-		padding: 24,
-		paddingBottom: 40,
-		gap: 16,
-		borderTopWidth: 1,
-		borderTopColor: '#e5e7eb',
-		backgroundColor: '#ffffff',
-		shadowColor: '#000',
-		shadowOffset: { width: 0, height: -2 },
-		shadowOpacity: 0.1,
-		shadowRadius: 8,
-		elevation: 5,
-	},
-	cancelButton: {
-		flex: 1,
-		backgroundColor: '#f3f4f6',
-		paddingVertical: 16,
-		borderRadius: 12,
-		alignItems: 'center',
-		borderWidth: 1,
-		borderColor: '#d1d5db',
-	},
-	cancelButtonText: {
-		fontSize: 16,
-		fontWeight: '600',
-		color: '#374151',
-	},
-	submitButton: {
-		flex: 1,
-		backgroundColor: '#6366f1',
-		paddingVertical: 20,
-		borderRadius: 12,
-		alignItems: 'center',
-		shadowColor: '#6366f1',
-		shadowOffset: { width: 0, height: 4 },
-		shadowOpacity: 0.3,
-		shadowRadius: 8,
-		elevation: 6,
-	},
-	submitButtonText: {
-		fontSize: 16,
-		fontWeight: '600',
-		color: '#fff',
-	},
-	loadingText: {
-		fontSize: 14,
-		color: '#666',
-		textAlign: 'center',
-		fontStyle: 'italic',
-		padding: 20,
-	},
-	categorySection: {
-		marginBottom: 24,
+	category: {
+		marginTop: 20,
 	},
 	categoryHeader: {
 		flexDirection: 'row',
@@ -700,58 +427,12 @@ const styles = StyleSheet.create({
 	criteriaDescriptionSelected: {
 		color: '#555',
 	},
-	citiesGrid: {
+	actions: {
 		flexDirection: 'row',
-		flexWrap: 'wrap',
 		gap: 12,
 	},
-	additionalCityCard: {
-		backgroundColor: '#f8f9fa',
-		padding: 12,
-		borderRadius: 8,
-		borderWidth: 1,
-		borderColor: '#e9ecef',
-		minWidth: '45%',
-		maxWidth: '45%',
-		wordWrap: 'break-word',
-	},
-	additionalCityCardSelected: {
-		borderColor: '#007AFF',
-		backgroundColor: '#f0f8ff',
-	},
-	additionalCityName: {
-		fontSize: 14,
-		fontWeight: '600',
-		color: '#333',
-		marginBottom: 2,
-	},
-	additionalCityNameSelected: {
-		color: '#007AFF',
-	},
-	additionalCityCountry: {
-		fontSize: 12,
-		color: '#666',
-	},
-	additionalCityCountrySelected: {
-		color: '#555',
-	},
-	createButton: {
-		backgroundColor: '#007AFF',
-		padding: 16,
-		borderRadius: 12,
-		flexDirection: 'row',
-		justifyContent: 'center',
-		alignItems: 'center',
-		marginTop: 20,
-		marginBottom: 40,
-	},
-	createButtonDisabled: {
-		backgroundColor: '#ccc',
-	},
-	createButtonText: {
-		color: '#fff',
-		fontSize: 16,
-		fontWeight: '600',
-		marginLeft: 8,
+	action: {
+		flex: 1,
+		paddingHorizontal: 12,
 	},
 })

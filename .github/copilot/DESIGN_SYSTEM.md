@@ -8,12 +8,13 @@ This document outlines the modern, user-friendly design system implemented for t
 ### 1. **Visual Hierarchy**
 - Clear typography scales with meaningful spacing
 - Strategic use of color to guide user attention
-- Consistent elevation and depth through shadows
+- Consistent spacing between sections
 
-### 2. **Modern Aesthetics**
-- Gradient backgrounds for visual appeal
-- Rounded corners (16px standard, 20px for hero sections)
-- Clean, minimal interface with purposeful elements
+### 2. **Photo-led**
+- The city's photo carries the screen; titles are white on the photo
+- Photos come from the backend (`imageUrl`, stored on S3). Never bundle or link other photos
+- A city without a photo gets its own solid dark colour (`getCityColor`)
+- Screens without a city (sign in, sign up) use the brand colour `BRAND_DARK`
 
 ### 3. **User Experience**
 - Touch-friendly button sizes (minimum 44px touch targets)
@@ -24,7 +25,7 @@ This document outlines the modern, user-friendly design system implemented for t
 
 ### Primary Colors
 - **Primary**: `#6366f1` (Indigo 500)
-- **Primary Variant**: `#8b5cf6` (Purple 500)
+- **Brand Dark**: `#4338ca` (Indigo 700)
 - **Primary Light**: `#f0f4ff` (Indigo 50)
 
 ### Neutral Colors
@@ -50,8 +51,8 @@ This document outlines the modern, user-friendly design system implemented for t
 - **Extra Bold**: 800
 
 ### Font Scales
-- **Hero Title**: 36px, weight 800, letter-spacing -0.5
-- **Title**: 32px, weight 800, letter-spacing -0.5
+- **Hero Title**: 40px, weight 800, letter-spacing -1
+- **Title**: 26px, weight 800, letter-spacing -0.5
 - **Section Title**: 22px, weight 700
 - **Body Large**: 18px, weight 500
 - **Body**: 16px, weight 400
@@ -61,95 +62,47 @@ This document outlines the modern, user-friendly design system implemented for t
 ## Component Library
 
 ### 1. **Buttons**
-#### Primary Button
-- Background: Gradient `#6366f1` to `#8b5cf6`
-- Padding: 18px vertical, 32px horizontal
-- Border Radius: 16px
-- Shadow: 0px 4px 8px rgba(99, 102, 241, 0.3)
-
-#### Secondary Button
-- Background: `#f1f5f9`
-- Text Color: `#6b7280`
-- Same padding and border radius as primary
+- `components/ui/Button.tsx`, radius 28, optional Ionicons `icon`
+- Primary: `#6366f1` with white text, no gradient or shadow
+- Secondary: `#e5e7eb`; ghost: text only
 
 ### 2. **Cards**
-#### Standard Card
-- Background: `#ffffff`
-- Border: 1px solid `#f1f5f9`
-- Border Radius: 16px
-- Padding: 20px
-- Shadow: 0px 2px 8px rgba(0, 0, 0, 0.05)
-
-#### Elevated Card
-- Enhanced shadow: 0px 4px 16px rgba(0, 0, 0, 0.1)
-- Same styling as standard card
+- Background `#ffffff`, border 1px solid `#e5e7eb`, radius 20px, padding 16px
+- No shadow
 
 ### 3. **Input Fields**
-- Background: `#ffffff`
-- Border: 1px solid `#f1f5f9`
-- Border Radius: 16px
-- Padding: 18px vertical, 20px horizontal
-- Font Size: 16px
-- Shadow: 0px 2px 8px rgba(0, 0, 0, 0.05)
+- `components/ui/TextField.tsx`: label above, optional hint below, radius 16px, at least 56px high
 
-### 4. **Search Bar**
-- Integrated button design
-- Multiple size variants (small: 40px, medium: 48px, large: 56px)
-- Elevated variant with enhanced shadows
+### 4. **Photo parts**
+- `PhotoScreen`: scrolling screen with the photo hero, status bar colours, back button and optional fixed footer
+- `CityPhoto`: a photo, or the city's colour with its initial. `PhotoLabel` darkens the photo behind white text
+- `CityTile`: city tile with an optional selected check
+
+### 5. **Icons**
+- `IconText`: a small Ionicons icon beside a fact (dates, duration, budget, places, walking)
+- Keep icons next to facts and choices. Activity icons come from the backend (`criteria.icon`)
 
 ## Screen-Specific Improvements
 
-### Home Screen
-1. **Hero Section**
-   - Gradient background with airplane emoji
-   - Compelling call-to-action messaging
-   - Prominent "Plan Your Trip" button
+### Home
+- Hero: photo of the next trip's city, "Rome in 12 days", dates, length and budget. "Where to next?" when there is no trip
+- Later trips as rows with a 72px photo; popular destinations as photo tiles
 
-2. **Quick Actions Grid**
-   - 2x2 grid layout with intuitive icons
-   - Emoji-based iconography for universal understanding
-   - Consistent card styling
+### My trips
+- One photo card per trip with the first city's photo, city names, dates, duration, budget and places
 
-3. **Featured Destinations**
-   - Horizontal scroll with gradient backgrounds
-   - Each destination has unique color combinations
-   - Interactive cards with subtle animations
+### Trip details
+- Hero: the selected city. City tabs with small round photos, then the map and one card per day
+- A day's colour is the same on its card, its stops and its line on the map
 
-4. **Statistics Section**
-   - Clean metrics display
-   - Future integration with user data
+### Create trip
+- Popular cities in one swipeable row; search results and chosen cities with a photo
+- Reorder cities by dragging the handle on the left
+- City form: photo hero, budget, days, then activity cards (icon, name, description) grouped by category
 
-### Login Screen
-1. **Brand Identity**
-   - Circular logo container with gradient background
-   - Clear hierarchy with app name and tagline
-
-2. **Form Design**
-   - Consistent input field styling
-   - Clear visual feedback for interactions
-   - Professional button design
-
-### Create Trip Screen
-1. **Enhanced Header**
-   - Clean navigation with improved back button
-   - Subtle shadows for depth
-
-2. **Date Selection**
-   - Card-based container for trip dates
-   - Native date picker integration
-   - Clear visual separation
-
-3. **Search Enhancement**
-   - Custom SearchBar component
-   - Improved result cards with better typography
-   - Enhanced selection states
-
-### Onboarding Screens
-1. **Visual Appeal**
-   - Large emoji illustrations
-   - Gradient backgrounds
-   - Improved pagination indicators
-   - Modern button designs
+### Loading, onboarding, sign in
+- Loading: photo of the trip's cities, progress line and an icon for each step
+- Onboarding: solid city colours with a sample of the real screen; sign in, sign up and code entry: brand colour
 
 ## Design Tokens
 
@@ -168,14 +121,11 @@ This document outlines the modern, user-friendly design system implemented for t
 - `8px` - Small elements
 - `12px` - Medium elements
 - `16px` - Standard elements
-- `20px` - Large elements
-- `24px` - Extra large elements
+- `20px` - Cards and photo tiles
+- `28px` - Buttons
 
 ### Shadows
-- **Light**: 0px 1px 3px rgba(0, 0, 0, 0.05)
-- **Medium**: 0px 2px 8px rgba(0, 0, 0, 0.05)
-- **Heavy**: 0px 4px 16px rgba(0, 0, 0, 0.1)
-- **Colored**: 0px 4px 16px rgba(99, 102, 241, 0.3)
+- None on cards and buttons; borders and photos separate content
 
 ## Accessibility Considerations
 
@@ -210,7 +160,7 @@ This document outlines the modern, user-friendly design system implemented for t
 ## Implementation Notes
 
 ### Dependencies Added
-- `expo-linear-gradient` for gradient effects
+- `expo-linear-gradient` for the shade behind text on photos
 - Enhanced TypeScript typing throughout
 
 ### Component Structure
@@ -219,8 +169,6 @@ This document outlines the modern, user-friendly design system implemented for t
 - Proper TypeScript definitions for all props
 
 ### Performance Considerations
-- Optimized shadow usage
-- Efficient gradient implementations
 - Minimal re-renders through proper state management
 
 This design system provides a solid foundation for a modern, engaging travel planning application that users will find both beautiful and functional.

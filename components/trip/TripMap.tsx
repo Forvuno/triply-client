@@ -210,7 +210,7 @@ export function TripMap({
 		return (
 			<View style={styles.noMapContainer}>
 				<Text style={styles.noMapText}>
-					No places with coordinates available
+					None of these places are on the map yet
 				</Text>
 			</View>
 		)
@@ -219,19 +219,13 @@ export function TripMap({
 	if (mapHasError) {
 		return (
 			<View style={styles.mapErrorContainer}>
-				<Text style={styles.mapErrorText}>Can&apos;t load map</Text>
+				<Text style={styles.mapErrorText}>The map couldn&apos;t be loaded</Text>
 			</View>
 		)
 	}
 
 	return (
 		<View style={styles.container}>
-			<View style={styles.mapHeader}>
-				<Text style={styles.mapTitle}>Places to Visit</Text>
-				<Text style={styles.mapSubtitle}>
-					{markers.length} place{markers.length > 1 ? 's' : ''} on map
-				</Text>
-			</View>
 			<View style={styles.mapWrapper}>
 				<MapErrorBoundary onMapRenderError={() => setMapHasError(true)}>
 					<MapView
@@ -272,12 +266,12 @@ export function TripMap({
 									key={`${marker.place.name}-${marker.dayNumber}-${index}`}
 									coordinate={marker.coordinate}
 									title={marker.place.name}
-									description={`Day ${marker.dayNumber} • Place #${marker.placeIndexInDay}`}
+									description={`Day ${marker.dayNumber}, stop ${marker.placeIndexInDay}`}
 								>
 									<View
 										style={[
 											styles.markerContainer,
-											{ backgroundColor: markerColor },
+											{ borderColor: markerColor },
 										]}
 									>
 										<Text style={styles.markerText}>
@@ -302,37 +296,12 @@ export function TripMap({
 
 const styles = StyleSheet.create({
 	container: {
-		marginHorizontal: 20,
 		marginBottom: 16,
-		backgroundColor: '#ffffff',
-		borderRadius: 16,
+		borderRadius: 20,
 		overflow: 'hidden',
-		shadowColor: '#000',
-		shadowOffset: { width: 0, height: 2 },
-		shadowOpacity: 0.05,
-		shadowRadius: 8,
-		elevation: 2,
-	},
-	mapHeader: {
-		padding: 16,
-		borderBottomWidth: 1,
-		borderBottomColor: '#f1f5f9',
-	},
-	mapTitle: {
-		fontSize: 16,
-		fontWeight: '600',
-		color: '#1f2937',
-		marginBottom: 2,
-	},
-	mapSubtitle: {
-		fontSize: 13,
-		fontWeight: '500',
-		color: '#6b7280',
 	},
 	mapWrapper: {
 		height: 280,
-		borderRadius: 0,
-		overflow: 'hidden',
 	},
 	map: {
 		flex: 1,
@@ -353,7 +322,6 @@ const styles = StyleSheet.create({
 		color: '#1f2937',
 	},
 	noMapContainer: {
-		marginHorizontal: 20,
 		marginBottom: 16,
 		backgroundColor: '#f8f9fa',
 		borderRadius: 16,
@@ -364,11 +332,10 @@ const styles = StyleSheet.create({
 	noMapText: {
 		fontSize: 14,
 		fontWeight: '500',
-		color: '#9ca3af',
+		color: '#6b7280',
 		textAlign: 'center',
 	},
 	mapErrorContainer: {
-		marginHorizontal: 20,
 		marginBottom: 16,
 		backgroundColor: '#e5e7eb',
 		borderRadius: 16,
@@ -389,16 +356,11 @@ const styles = StyleSheet.create({
 		alignItems: 'center',
 		justifyContent: 'center',
 		borderWidth: 3,
-		borderColor: '#ffffff',
-		shadowColor: '#000',
-		shadowOffset: { width: 0, height: 2 },
-		shadowOpacity: 0.25,
-		shadowRadius: 3.84,
-		elevation: 5,
+		backgroundColor: '#ffffff',
 	},
 	markerText: {
 		fontSize: 15,
 		fontWeight: '700',
-		color: '#ffffff',
+		color: '#1f2937',
 	},
 })

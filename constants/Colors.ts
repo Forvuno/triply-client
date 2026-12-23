@@ -61,3 +61,21 @@ export function getDayColor(dayNumber: number): string {
 }
 
 export default Colors
+
+// Dark enough for white text on top.
+const CITY_COLORS = [
+	'#9a3412', // terracotta
+	'#0f766e', // teal
+	'#1e40af', // blue
+	'#9d174d', // plum
+	'#166534', // green
+	'#92400e', // ochre
+	'#4338ca', // indigo
+]
+export const BRAND_DARK = '#4338ca'
+
+export function getCityColor(city?: string): string {
+	if (!city) return BRAND_DARK
+	const sum = [...city].reduce((acc, char) => acc + char.charCodeAt(0), 0)
+	return CITY_COLORS[sum % CITY_COLORS.length]
+}

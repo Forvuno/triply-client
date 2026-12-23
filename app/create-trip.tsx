@@ -1,7 +1,11 @@
+import { SCREEN_PADDING } from '@/components/ui/PhotoScreen';
+import ScreenHeader from '@/components/ui/ScreenHeader';
+import Colors from '@/constants/Colors';
 import { cityService } from '@/services/city/service';
 import { Logger } from '@/services/logger';
 import { recommendationService } from '@/services/recommendation/service';
 import { Criteria } from '@/services/recommendation/types';
+import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useRouter } from 'expo-router';
@@ -24,6 +28,7 @@ import PopularCities from '../components/create-trip/PopularCity';
 import { CityWithCriteria, useTripContext } from '../contexts/TripContext';
 import { City } from '../services/city/types';
 
+const palette = Colors.light
 const MAX_TRIP_CITIES = 5
 
 interface CriteriaModalState {
@@ -321,74 +326,37 @@ export default function CreateTripScreen() {
 	}
 
 	return (
-		<SafeAreaView style={styles.container}>
+		<SafeAreaView style={styles.container} edges={['top']}>
 			<KeyboardAvoidingView
 				behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
 				style={styles.keyboardAvoid}
 			>
-				{/* Header */}
-				<View style={styles.header}>
-					<TouchableOpacity
-						style={styles.backButton}
-						onPress={handleBackPress}
-					>
-						<Text style={styles.backButtonText}>← Back</Text>
-					</TouchableOpacity>
-					<Text style={styles.headerTitle}>Plan Your Trip</Text>
-					<View style={styles.placeholder} />
-				</View>
+				<ScreenHeader title="Plan a trip" onBack={handleBackPress} />
 
 				<ScrollView
-					style={styles.content}
+					contentContainerStyle={styles.content}
 					showsVerticalScrollIndicator={false}
+					keyboardShouldPersistTaps="handled"
 				>
-					{selectedCities.length === 0 && (
-						<>
-							{/* Main Title */}
-							<Text style={styles.title}>
-								Where do you want to start your journey?
-							</Text>
-							<Text style={styles.subtitle}>
-								First, let&apos;s set your travel dates, then
-								choose your destinations
-							</Text>
-						</>
-					)}
-
-					{/* Trip Dates Section */}
-					<View style={styles.tripDatesSection}>
-						<View style={styles.sectionHeader}>
-							<View style={styles.iconContainer}>
-								<Text style={styles.iconText}>📅</Text>
-							</View>
-							<View style={styles.sectionHeaderText}>
-								<Text style={styles.sectionTitle}>
-									Trip Start Date
-								</Text>
-								<Text style={styles.sectionSubtitle}>
-									When does your adventure begin?
-								</Text>
-							</View>
-						</View>
-
+					<View>
 						<TouchableOpacity
 							style={styles.dateButton}
 							onPress={() => setShowDatePicker(!showDatePicker)}
 							activeOpacity={0.7}
+							accessibilityRole="button"
+							accessibilityState={{ expanded: showDatePicker }}
 						>
-							<View style={styles.dateButtonContent}>
-								<View style={styles.dateInfo}>
-									<Text style={styles.dateLabel}>
-										Selected Date
-									</Text>
-									<Text style={styles.dateValue}>
-										{formatDateForDisplay(tripStartDate)}
-									</Text>
-								</View>
-								<View style={styles.calendarIconContainer}>
-									<Text style={styles.calendarIcon}>📆</Text>
-								</View>
+							<View>
+								<Text style={styles.dateLabel}>Start date</Text>
+								<Text style={styles.dateValue}>
+									{formatDateForDisplay(tripStartDate)}
+								</Text>
 							</View>
+							<Ionicons
+								name="calendar-outline"
+								size={24}
+								color={palette.primary}
+							/>
 						</TouchableOpacity>
 
 						{showDatePicker && (
@@ -466,168 +434,40 @@ export default function CreateTripScreen() {
 const styles = StyleSheet.create({
 	container: {
 		flex: 1,
-		backgroundColor: '#f8f9fa',
+		backgroundColor: palette.backgroundSecondary,
 	},
 	keyboardAvoid: {
 		flex: 1,
 	},
-	header: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		justifyContent: 'space-between',
-		paddingHorizontal: 24,
-		paddingVertical: 16,
-		backgroundColor: '#fff',
-		borderBottomWidth: 1,
-		borderBottomColor: '#f1f5f9',
-		shadowColor: '#000',
-		shadowOffset: { width: 0, height: 1 },
-		shadowOpacity: 0.05,
-		shadowRadius: 3,
-		elevation: 2,
-	},
-	backButton: {
-		paddingHorizontal: 12,
-		paddingVertical: 8,
-		borderRadius: 8,
-		backgroundColor: '#f8fafc',
-	},
-	backButtonText: {
-		fontSize: 16,
-		color: '#6366f1',
-		fontWeight: '600',
-	},
-	headerTitle: {
-		fontSize: 20,
-		fontWeight: '700',
-		color: '#1f2937',
-	},
-	placeholder: {
-		width: 60, // Same width as back button for centering
-	},
 	content: {
-		flex: 1,
-		padding: 20,
-	},
-	title: {
-		fontSize: 32,
-		fontWeight: '800',
-		color: '#1f2937',
-		marginBottom: 12,
-		textAlign: 'center',
-		letterSpacing: -0.5,
-	},
-	subtitle: {
-		fontSize: 18,
-		color: '#6b7280',
-		textAlign: 'center',
-		marginBottom: 40,
-		lineHeight: 26,
-		paddingHorizontal: 16,
-	},
-	sectionTitle: {
-		fontSize: 20,
-		fontWeight: '700',
-		color: '#1f2937',
-		marginBottom: 4,
-	},
-	sectionSubtitle: {
-		fontSize: 14,
-		color: '#6b7280',
-		fontWeight: '500',
-	},
-
-	tripDatesSection: {
-		backgroundColor: '#fff',
-		padding: 24,
-		borderRadius: 20,
-		marginBottom: 32,
-		borderWidth: 1,
-		borderColor: '#e5e7eb',
-		shadowColor: '#6366f1',
-		shadowOffset: { width: 0, height: 4 },
-		shadowOpacity: 0.08,
-		shadowRadius: 12,
-		elevation: 4,
-	},
-	sectionHeader: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		marginBottom: 24,
-		paddingBottom: 16,
-		borderBottomWidth: 1,
-		borderBottomColor: '#f3f4f6',
-	},
-	iconContainer: {
-		width: 48,
-		height: 48,
-		borderRadius: 12,
-		backgroundColor: '#eef2ff',
-		justifyContent: 'center',
-		alignItems: 'center',
-		marginRight: 12,
-	},
-	iconText: {
-		fontSize: 24,
-	},
-	sectionHeaderText: {
-		flex: 1,
+		gap: 32,
+		paddingHorizontal: SCREEN_PADDING,
+		paddingTop: 16,
+		paddingBottom: 48,
 	},
 	dateButton: {
-		backgroundColor: '#f9fafb',
-		borderRadius: 16,
-		paddingVertical: 20,
-		paddingHorizontal: 20,
-		borderWidth: 2,
-		borderColor: '#e5e7eb',
-		borderStyle: 'dashed',
-		marginBottom: 16,
-	},
-	dateButtonContent: {
 		flexDirection: 'row',
 		alignItems: 'center',
 		justifyContent: 'space-between',
-	},
-	dateInfo: {
-		flex: 1,
+		padding: 16,
+		borderRadius: 20,
+		borderWidth: 1,
+		borderColor: palette.secondary,
+		backgroundColor: palette.background,
 	},
 	dateLabel: {
-		fontSize: 12,
-		fontWeight: '600',
-		color: '#6b7280',
-		textTransform: 'uppercase',
-		letterSpacing: 0.5,
-		marginBottom: 6,
+		fontSize: 14,
+		lineHeight: 20,
+		color: palette.icon,
 	},
 	dateValue: {
-		fontSize: 20,
+		fontSize: 18,
+		lineHeight: 24,
 		fontWeight: '700',
-		color: '#1f2937',
-	},
-	calendarIconContainer: {
-		width: 56,
-		height: 56,
-		borderRadius: 12,
-		backgroundColor: '#6366f1',
-		justifyContent: 'center',
-		alignItems: 'center',
-		shadowColor: '#6366f1',
-		shadowOffset: { width: 0, height: 4 },
-		shadowOpacity: 0.3,
-		shadowRadius: 8,
-		elevation: 4,
-	},
-	calendarIcon: {
-		fontSize: 28,
+		color: palette.text,
 	},
 	datePickerContainer: {
-		backgroundColor: '#fff',
-		borderRadius: 12,
-		paddingVertical: 12,
-		borderWidth: 1,
-		borderColor: '#e5e7eb',
-		overflow: 'hidden',
 		alignItems: 'center',
-		justifyContent: 'center',
-	}
+		marginTop: 8,
+	},
 })

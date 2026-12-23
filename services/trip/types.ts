@@ -77,6 +77,7 @@ export interface DayItinerary {
 
 export interface CityItinerary {
 	cityName: string
+	imageUrl?: string | null
 	days: DayItinerary[]
 }
 
@@ -93,6 +94,7 @@ export interface TripDetailsResponse {
 export interface TripOverview {
 	id: string
 	firstDestination: string
+	firstDestinationImageUrl?: string | null
 	startDate: string
 	endDate: string
 	totalBudget: number
@@ -110,6 +112,7 @@ export interface TripOverviewResponse {
 export interface MyTripCity {
 	cityId: string
 	cityName: string
+	imageUrl?: string | null
 	days: DayItinerary[]
 }
 

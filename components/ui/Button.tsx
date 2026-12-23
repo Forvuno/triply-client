@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons'
 import React from 'react'
 import {
 	ActivityIndicator,
@@ -15,7 +16,7 @@ interface ButtonProps {
 	size?: 'small' | 'medium' | 'large'
 	loading?: boolean
 	disabled?: boolean
-	icon?: string
+	icon?: keyof typeof Ionicons.glyphMap
 	style?: ViewStyle
 	textStyle?: TextStyle
 }
@@ -53,6 +54,12 @@ export default function Button({
 			onPress={onPress}
 			disabled={disabled || loading}
 			activeOpacity={0.7}
+			accessibilityRole="button"
+			accessibilityLabel={title}
+			accessibilityState={{
+				disabled: disabled || loading,
+				busy: loading,
+			}}
 		>
 			{loading ? (
 				<ActivityIndicator
@@ -61,7 +68,14 @@ export default function Button({
 				/>
 			) : (
 				<>
-					{icon && <Text style={styles.icon}>{icon}</Text>}
+					{icon && (
+						<Ionicons
+							name={icon}
+							size={22}
+							color={styles[`${variant}Text`].color}
+							style={styles.icon}
+						/>
+					)}
 					<Text style={textStyleCombined}>{title}</Text>
 				</>
 			)}
@@ -74,12 +88,7 @@ const styles = StyleSheet.create({
 		flexDirection: 'row',
 		alignItems: 'center',
 		justifyContent: 'center',
-		borderRadius: 12,
-		shadowColor: '#000',
-		shadowOffset: { width: 0, height: 2 },
-		shadowOpacity: 0.1,
-		shadowRadius: 4,
-		elevation: 3,
+		borderRadius: 28,
 	},
 
 	// Variants
@@ -87,7 +96,7 @@ const styles = StyleSheet.create({
 		backgroundColor: '#6366f1',
 	},
 	secondary: {
-		backgroundColor: '#f1f5f9',
+		backgroundColor: '#e5e7eb',
 	},
 	outline: {
 		backgroundColor: 'transparent',
@@ -150,7 +159,6 @@ const styles = StyleSheet.create({
 	},
 
 	icon: {
-		fontSize: 16,
 		marginRight: 8,
 	},
 })

@@ -1,9 +1,14 @@
-import { SafeAreaView } from 'react-native-safe-area-context';
-import Card from '@/components/ui/Card'
+import Button from '@/components/ui/Button'
+import CityPhoto, { PhotoLabel } from '@/components/ui/CityPhoto'
+import IconText from '@/components/ui/IconText'
+import { SCREEN_PADDING } from '@/components/ui/PhotoScreen'
+import ScreenHeader from '@/components/ui/ScreenHeader'
+import Colors from '@/constants/Colors'
 import { useTripContext } from '@/contexts/TripContext'
 import { Logger } from '@/services/logger'
 import { tripService } from '@/services/trip/service'
 import { MyTrip } from '@/services/trip/types'
+import { formatDateRange } from '@/utils/date'
 import { Ionicons } from '@expo/vector-icons'
 import { useRouter } from 'expo-router'
 import React, { useEffect, useState } from 'react'
@@ -13,7 +18,11 @@ import {
 	StyleSheet,
 	Text,
 	TouchableOpacity,
-	View} from 'react-native'
+	View,
+} from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
+
+const palette = Colors.light
 
 export default function MyTripsScreen() {
 	const [trips, setTrips] = useState<MyTrip[]>([])
@@ -37,15 +46,6 @@ export default function MyTripsScreen() {
 		}
 	}
 
-	const formatDate = (dateStr: string) => {
-		const date = new Date(dateStr)
-		return date.toLocaleDateString('en-US', {
-			month: 'short',
-			day: 'numeric',
-			year: 'numeric',
-		})
-	}
-
 	const handleTripPress = (tripId: string) => {
 		router.push({
 			pathname: '/trip-details',
@@ -62,157 +62,110 @@ export default function MyTripsScreen() {
 		return trip.cities.map((city) => city.cityName).join(', ')
 	}
 
-	if (loading) {
-		return (
-			<SafeAreaView style={styles.safeArea}>
-				<View style={styles.header}>
-					<TouchableOpacity
-						onPress={() => router.replace('/home')}
-						style={styles.backButton}
-					>
-						<Ionicons name="arrow-back" size={24} color="#fff" />
-					</TouchableOpacity>
-					<Text style={styles.headerTitle}>My Trips</Text>
-					<View style={styles.backButton} />
-				</View>
-				<View style={styles.loadingContainer}>
-					<ActivityIndicator size="large" color="#8B5CF6" />
-					<Text style={styles.loadingText}>
-						Loading your trips...
-					</Text>
-				</View>
-			</SafeAreaView>
-		)
-	}
-
 	return (
-		<SafeAreaView style={styles.safeArea}>
-			<View style={styles.header}>
-				<TouchableOpacity
-					style={styles.backButton}
-					onPress={() => {
-						router.replace('/home')
-					}}
-				>
-					<Text style={styles.backIcon}>←</Text>
-				</TouchableOpacity>
-				<View style={styles.headerCenter}>
-					<Text style={styles.headerTitle}>My Trips</Text>
+		<SafeAreaView style={styles.container} edges={['top']}>
+			<ScreenHeader
+				title="My trips"
+				onBack={() => router.replace('/home')}
+			/>
+
+			{loading ? (
+				<View style={styles.centered}>
+					<ActivityIndicator
+						size="large"
+						color={palette.primary}
+						accessibilityLabel="Loading"
+					/>
 				</View>
-				<View style={styles.headerRight} />
-			</View>
-
-			{/* Content */}
-			<ScrollView
-				style={styles.scrollView}
-				contentContainerStyle={styles.scrollContent}
-				showsVerticalScrollIndicator={false}
-			>
-				{trips.length === 0 ? (
-					<View style={styles.emptyState}>
-						<Ionicons
-							name="airplane-outline"
-							size={64}
-							color="#6b7280"
-						/>
-						<Text style={styles.emptyTitle}>No trips yet</Text>
-						<Text style={styles.emptyDescription}>
-							Start planning your first adventure!
-						</Text>
-						<TouchableOpacity
-							style={styles.createButton}
-							onPress={handlePlanNewTrip}
-						>
-							<Text style={styles.createButtonText}>
-								Plan Your First Trip
+			) : (
+				<ScrollView
+					contentContainerStyle={styles.content}
+					showsVerticalScrollIndicator={false}
+				>
+					{trips.length === 0 ? (
+						<View style={styles.empty}>
+							<Ionicons
+								name="airplane-outline"
+								size={64}
+								color={palette.icon}
+							/>
+							<Text style={styles.emptyTitle}>No trips yet</Text>
+							<Text style={styles.emptyText}>
+								Trips you plan will show up here.
 							</Text>
-						</TouchableOpacity>
-					</View>
-				) : (
-					trips.map((trip) => (
-						<Card
-							key={trip.id}
-							variant="elevated"
-							style={styles.tripCard}
-							onPress={() => handleTripPress(trip.id)}
-						>
-							<View style={styles.tripHeader}>
-								<View style={styles.tripInfo}>
-									<Text style={styles.cityNames}>
-										{getCityNames(trip)}
-									</Text>
-									<View style={styles.dateRow}>
-										<Ionicons
-											name="calendar-outline"
-											size={16}
-											color="#6B7280"
-										/>
-										<Text style={styles.dateText}>
-											{formatDate(trip.startDate)} -{' '}
-											{formatDate(trip.endDate)}
+							<Button
+								title="Plan a trip"
+								size="large"
+								onPress={handlePlanNewTrip}
+							/>
+						</View>
+					) : (
+						trips.map((trip) => (
+							<TouchableOpacity
+								key={trip.id}
+								onPress={() => handleTripPress(trip.id)}
+								activeOpacity={0.8}
+								accessibilityRole="button"
+							>
+								<CityPhoto
+									city={trip.cities[0]?.cityName}
+									imageUrl={trip.cities[0]?.imageUrl}
+									style={styles.trip}
+								>
+									<PhotoLabel
+										imageUrl={trip.cities[0]?.imageUrl}
+										style={styles.tripText}
+									>
+										<Text style={styles.cityNames}>
+											{getCityNames(trip)}
 										</Text>
-									</View>
-								</View>
-								<Ionicons
-									name="chevron-forward"
-									size={24}
-									color="#9CA3AF"
-								/>
-							</View>
-
-							<View style={styles.tripDetails}>
-								<View style={styles.detailItem}>
-									<Ionicons
-										name="time-outline"
-										size={18}
-										color="#8B5CF6"
-									/>
-									<Text style={styles.detailText}>
-										{trip.totalDuration}{' '}
-										{trip.totalDuration === 1
-											? 'day'
-											: 'days'}
-									</Text>
-								</View>
-
-								<View style={styles.detailItem}>
-									<Ionicons
-										name="location-outline"
-										size={18}
-										color="#EC4899"
-									/>
-									<Text style={styles.detailText}>
-										{trip.cities.length}{' '}
-										{trip.cities.length === 1
-											? 'city'
-											: 'cities'}
-									</Text>
-								</View>
-
-								<View style={styles.detailItem}>
-									<Ionicons
-										name="cash-outline"
-										size={18}
-										color="#F59E0B"
-									/>
-									<Text style={styles.detailText}>
-										${trip.totalBudget}
-									</Text>
-								</View>
-							</View>
-
-							{/* Show number of places */}
-							<View style={styles.placesInfo}>
-								<Text style={styles.placesText}>
-									{`${trip.visitPlaceCounts || 0} `}
-									{''}
-									places to visit
-								</Text>
-							</View>
-						</Card>
-					))
-				)}
-			</ScrollView>
+										<IconText
+											icon="calendar-outline"
+											color={palette.background}
+											style={styles.dates}
+										>
+											{formatDateRange(
+												trip.startDate,
+												trip.endDate,
+											)}
+											, {trip.endDate.slice(0, 4)}
+										</IconText>
+										<View style={styles.facts}>
+											<IconText
+												icon="time-outline"
+												color={palette.background}
+											>
+												{trip.totalDuration}{' '}
+												{trip.totalDuration === 1
+													? 'day'
+													: 'days'}
+											</IconText>
+											<IconText
+												icon="cash-outline"
+												color={palette.background}
+											>
+												$
+												{trip.totalBudget.toLocaleString(
+													'en-US',
+												)}
+											</IconText>
+											<IconText
+												icon="location-outline"
+												color={palette.background}
+											>
+												{trip.visitPlaceCounts || 0}{' '}
+												{trip.visitPlaceCounts === 1
+													? 'place'
+													: 'places'}
+											</IconText>
+										</View>
+									</PhotoLabel>
+								</CityPhoto>
+							</TouchableOpacity>
+						))
+					)}
+				</ScrollView>
+			)}
 		</SafeAreaView>
 	)
 }
@@ -220,157 +173,62 @@ export default function MyTripsScreen() {
 const styles = StyleSheet.create({
 	container: {
 		flex: 1,
-		backgroundColor: '#f8f9fa',
+		backgroundColor: palette.backgroundSecondary,
 	},
-	safeArea: {
-		flex: 1,
-		backgroundColor: '#f8f9fa',
-	},
-	loadingContainer: {
+	centered: {
 		flex: 1,
 		justifyContent: 'center',
-		alignItems: 'center',
-		backgroundColor: '#fff',
-		gap: 16,
 	},
-	loadingText: {
-		fontSize: 16,
-		fontWeight: '500',
-		color: '#6B7280',
-		textAlign: 'center',
+	content: {
+		gap: 12,
+		paddingHorizontal: SCREEN_PADDING,
+		paddingTop: 8,
+		paddingBottom: 48,
 	},
-	header: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		justifyContent: 'space-between',
-		paddingHorizontal: 20,
-		paddingVertical: 16,
-		backgroundColor: '#ffffff',
-		borderBottomWidth: 1,
-		borderBottomColor: '#f1f5f9',
-		shadowColor: '#000',
-		shadowOffset: { width: 0, height: 2 },
-		shadowOpacity: 0.05,
-		shadowRadius: 8,
-		elevation: 2,
-		marginBottom: 15,
-	},
-	backButton: {
-		width: 40,
-		height: 40,
-		borderRadius: 12,
-		backgroundColor: '#f1f5f9',
-		alignItems: 'center',
-		justifyContent: 'center',
-	},
-	backIcon: {
-		fontSize: 20,
-		color: '#1f2937',
-	},
-	headerCenter: {
-		flex: 1,
-		alignItems: 'center',
-	},
-	headerTitle: {
-		fontSize: 18,
-		fontWeight: '700',
-		color: '#1f2937',
-		marginBottom: 2,
-	},
-	headerSubtitle: {
-		fontSize: 13,
-		fontWeight: '500',
-		color: '#6b7280',
-	},
-	headerRight: {
-		width: 40,
-	},
-	scrollView: {
-		flex: 1,
-	},
-	scrollContent: {
-		padding: 20,
-		paddingTop: 0,
-	},
-	emptyState: {
-		flex: 1,
-		justifyContent: 'center',
+	empty: {
 		alignItems: 'center',
 		paddingVertical: 80,
 	},
 	emptyTitle: {
-		fontSize: 24,
-		fontWeight: '700',
-		color: '#6b7280',
 		marginTop: 20,
 		marginBottom: 8,
+		fontSize: 24,
+		fontWeight: '700',
+		color: palette.text,
 	},
-	emptyDescription: {
-		fontSize: 16,
-		color: '#6b7280',
+	emptyText: {
 		marginBottom: 32,
-	},
-	createButton: {
-		backgroundColor: '#fff',
-		paddingHorizontal: 32,
-		paddingVertical: 16,
-		borderRadius: 12,
-	},
-	createButtonText: {
 		fontSize: 16,
-		fontWeight: '600',
-		color: '#6b7280',
+		lineHeight: 24,
+		color: palette.icon,
 	},
-	tripCard: {
-		marginBottom: 16,
+	trip: {
+		minHeight: 210,
+		borderRadius: 20,
+		justifyContent: 'flex-end',
 	},
-	tripHeader: {
-		flexDirection: 'row',
-		justifyContent: 'space-between',
-		alignItems: 'flex-start',
-		marginBottom: 16,
-	},
-	tripInfo: {
-		flex: 1,
+	tripText: {
+		paddingHorizontal: 18,
+		paddingTop: 48,
+		paddingBottom: 16,
 	},
 	cityNames: {
-		fontSize: 18,
-		fontWeight: '700',
-		color: '#1F2937',
-		marginBottom: 8,
+		fontSize: 24,
+		lineHeight: 30,
+		fontWeight: '800',
+		letterSpacing: -0.4,
+		marginBottom: 4,
+		color: palette.background,
 	},
-	dateRow: {
+	dates: {
+		fontSize: 16,
+		lineHeight: 22,
+		fontWeight: '600',
+	},
+	facts: {
 		flexDirection: 'row',
-		alignItems: 'center',
-		gap: 6,
-	},
-	dateText: {
-		fontSize: 14,
-		color: '#6B7280',
-	},
-	tripDetails: {
-		flexDirection: 'row',
-		gap: 20,
-		marginBottom: 12,
-	},
-	detailItem: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		gap: 6,
-	},
-	detailText: {
-		fontSize: 14,
-		color: '#374151',
-		fontWeight: '500',
-	},
-	placesInfo: {
-		paddingTop: 12,
-		borderTopWidth: 1,
-		borderTopColor: '#F3F4F6',
-	},
-	placesText: {
-		fontSize: 14,
-		color: '#6B7280',
-		fontStyle: 'italic',
+		flexWrap: 'wrap',
+		columnGap: 16,
+		marginTop: 4,
 	},
 })

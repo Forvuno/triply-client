@@ -1,8 +1,8 @@
 import { usePlaceholderColor } from '@/hooks/usePlaceholderColor'
+import { Ionicons } from '@expo/vector-icons'
 import React from 'react'
 import {
 	StyleSheet,
-	Text,
 	TextInput,
 	TextInputProps,
 	TouchableOpacity,
@@ -50,8 +50,13 @@ export default function SearchBar({
 				{...textInputProps}
 			/>
 			{onSearchPress && (
-				<TouchableOpacity style={buttonStyles} onPress={onSearchPress}>
-					<Text style={styles.searchIcon}>🔍</Text>
+				<TouchableOpacity
+					style={buttonStyles}
+					onPress={onSearchPress}
+					accessibilityRole="button"
+					accessibilityLabel="Search"
+				>
+					<Ionicons name="search" size={22} color="#6366f1" />
 				</TouchableOpacity>
 			)}
 		</View>
@@ -118,17 +123,12 @@ const styles = StyleSheet.create({
 	},
 
 	button: {
-		backgroundColor: '#6366f1',
 		justifyContent: 'center',
 		alignItems: 'center',
-		borderTopRightRadius: 16,
-		borderBottomRightRadius: 16,
 	},
 	smallButton: {
 		width: 40,
 		height: 40,
-		borderTopRightRadius: 12,
-		borderBottomRightRadius: 12,
 	},
 	mediumButton: {
 		width: 48,
@@ -137,12 +137,5 @@ const styles = StyleSheet.create({
 	largeButton: {
 		width: 56,
 		height: 56,
-		borderTopRightRadius: 20,
-		borderBottomRightRadius: 20,
-	},
-
-	searchIcon: {
-		fontSize: 18,
-		color: '#fff',
 	},
 })

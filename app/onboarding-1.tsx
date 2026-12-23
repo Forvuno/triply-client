@@ -1,185 +1,69 @@
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { markOnboardingCompleted } from '@/utils/onboarding'
-import { useRouter } from 'expo-router'
-import { Logger } from '@/services/logger'
+import OnboardingPage from '@/components/OnboardingPage'
+import CityPhoto from '@/components/ui/CityPhoto'
+import Colors from '@/constants/Colors'
 import React from 'react'
-import {
-	Dimensions,
-	StyleSheet,
-	Text,
-	TouchableOpacity,
-	View} from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
 
-const { width } = Dimensions.get('window')
+const palette = Colors.light
+
+const SAMPLE_CITIES = [
+	{ name: 'Rome', plan: '3 days, $900' },
+	{ name: 'Florence', plan: '2 days, $500' },
+	{ name: 'Venice', plan: '3 days, $1,000' },
+]
 
 export default function OnboardingOne() {
-	const router = useRouter()
-
-	const handleSkip = async () => {
-		try {
-			await markOnboardingCompleted()
-			router.replace('/login' as any)
-		} catch (error) {
-			Logger.error('Error completing onboarding:', error)
-			router.replace('/login' as any)
-		}
-	}
-
 	return (
-		<SafeAreaView style={styles.container}>
-			<View style={styles.content}>
-				<View style={styles.imageContainer}>
-					<View style={styles.placeholder}>
-						<Text style={styles.placeholderText}>🗺️</Text>
+		<OnboardingPage
+			page={1}
+			city="Lisbon"
+			title="Pick your cities"
+			description="Put up to five cities in one trip, in the order you'll visit them."
+			next="/onboarding-2"
+		>
+			<View style={styles.cities}>
+				{SAMPLE_CITIES.map(({ name, plan }) => (
+					<View key={name} style={styles.city}>
+						<CityPhoto city={name} style={styles.photo} />
+						<View>
+							<Text style={styles.name}>{name}</Text>
+							<Text style={styles.plan}>{plan}</Text>
+						</View>
 					</View>
-				</View>
-
-				<View style={styles.textContainer}>
-					<Text style={styles.title}>Discover Amazing Places</Text>
-					<Text style={styles.description}>
-						Explore thousands of beautiful destinations around the
-						world and find your next adventure
-					</Text>
-				</View>
-
-				<View style={styles.bottomContainer}>
-					<View style={styles.pagination}>
-						<View style={[styles.dot, styles.activeDot]} />
-						<View style={styles.dot} />
-						<View style={styles.dot} />
-					</View>
-
-					<View style={styles.buttonContainer}>
-						<TouchableOpacity
-							style={styles.skipButton}
-							onPress={handleSkip}
-						>
-							<Text style={styles.skipText}>Skip</Text>
-						</TouchableOpacity>
-
-						<TouchableOpacity
-							style={styles.nextButton}
-							onPress={() =>
-								router.replace('/onboarding-2' as any)
-							}
-						>
-							<Text style={styles.nextText}>Next</Text>
-						</TouchableOpacity>
-					</View>
-				</View>
+				))}
 			</View>
-		</SafeAreaView>
+		</OnboardingPage>
 	)
 }
 
 const styles = StyleSheet.create({
-	container: {
-		flex: 1,
-		backgroundColor: '#f8f9fa',
+	cities: {
+		gap: 12,
 	},
-	content: {
-		flex: 1,
-		paddingHorizontal: 20,
-	},
-	imageContainer: {
-		flex: 0.5,
-		justifyContent: 'center',
-		alignItems: 'center',
-		marginTop: 60,
-	},
-	placeholder: {
-		width: width * 0.7,
-		height: width * 0.7,
-		backgroundColor: '#fff',
-		borderRadius: 32,
-		justifyContent: 'center',
-		alignItems: 'center',
-		shadowColor: '#6366f1',
-		shadowOffset: { width: 0, height: 8 },
-		shadowOpacity: 0.2,
-		shadowRadius: 16,
-		elevation: 8,
-		borderWidth: 3,
-		borderColor: '#e0e7ff',
-	},
-	placeholderText: {
-		fontSize: 120,
-	},
-	textContainer: {
-		flex: 0.3,
-		justifyContent: 'center',
-		alignItems: 'center',
-		paddingHorizontal: 20,
-	},
-	title: {
-		fontSize: 32,
-		fontWeight: '800',
-		color: '#1f2937',
-		textAlign: 'center',
-		marginBottom: 20,
-		letterSpacing: -0.5,
-	},
-	description: {
-		fontSize: 18,
-		color: '#6b7280',
-		textAlign: 'center',
-		lineHeight: 28,
-		paddingHorizontal: 12,
-	},
-	bottomContainer: {
-		flex: 0.2,
-		justifyContent: 'space-between',
-		paddingBottom: 40,
-	},
-	pagination: {
+	city: {
 		flexDirection: 'row',
-		justifyContent: 'center',
 		alignItems: 'center',
-		marginBottom: 20,
+		gap: 12,
+		padding: 10,
+		borderRadius: 20,
+		borderWidth: 1,
+		borderColor: palette.secondary,
+		backgroundColor: palette.background,
 	},
-	dot: {
-		width: 12,
-		height: 12,
-		borderRadius: 6,
-		backgroundColor: '#d1d5db',
-		marginHorizontal: 6,
+	photo: {
+		width: 64,
+		height: 64,
+		borderRadius: 14,
 	},
-	activeDot: {
-		backgroundColor: '#6366f1',
-		width: 32,
-		height: 12,
-		borderRadius: 6,
-	},
-	buttonContainer: {
-		flexDirection: 'row',
-		justifyContent: 'space-between',
-		alignItems: 'center',
-	},
-	skipButton: {
-		paddingVertical: 16,
-		paddingHorizontal: 32,
-		borderRadius: 16,
-		backgroundColor: '#f1f5f9',
-	},
-	skipText: {
-		fontSize: 16,
-		color: '#6b7280',
-		fontWeight: '600',
-	},
-	nextButton: {
-		backgroundColor: '#6366f1',
-		paddingVertical: 16,
-		paddingHorizontal: 40,
-		borderRadius: 16,
-		shadowColor: '#6366f1',
-		shadowOffset: { width: 0, height: 4 },
-		shadowOpacity: 0.3,
-		shadowRadius: 8,
-		elevation: 4,
-	},
-	nextText: {
-		fontSize: 16,
-		color: '#fff',
+	name: {
+		fontSize: 17,
+		lineHeight: 24,
 		fontWeight: '700',
+		color: palette.text,
+	},
+	plan: {
+		fontSize: 14,
+		lineHeight: 20,
+		color: palette.icon,
 	},
 })

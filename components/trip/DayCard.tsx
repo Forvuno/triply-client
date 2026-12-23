@@ -1,8 +1,12 @@
-import { getDayColor } from '@/constants/Colors'
+import IconText from '@/components/ui/IconText'
+import Colors, { getDayColor } from '@/constants/Colors'
 import { DayItinerary } from '@/services/trip/types'
 import { formatRouteDistance, formatRouteDuration } from '@/utils/route'
+import { Ionicons } from '@expo/vector-icons'
 import React, { useState } from 'react'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+
+const palette = Colors.light
 
 interface DayCardProps {
 	dayItinerary: DayItinerary
@@ -19,41 +23,79 @@ function formatDate(date: Date): string {
 	return date.toLocaleDateString('en-US', options)
 }
 
-function getWeatherIcon(dayPhrase: string): string {
+function getWeatherIcon(
+	dayPhrase: string,
+): React.ComponentProps<typeof Ionicons>['name'] {
 	const phrase = dayPhrase.toLowerCase()
 
-	// Clear conditions
-	if (phrase.includes('clear sky') || phrase.includes('mainly clear'))
-		return '☀️'
-
-	// Partly cloudy
-	if (phrase.includes('partly cloudy')) return '⛅'
-
-	// Overcast
-	if (phrase.includes('overcast')) return '☁️'
-
-	// Fog
-	if (phrase.includes('fog')) return '🌫️'
-
-	// Thunderstorm
-	if (phrase.includes('thunderstorm')) return '⛈️'
-
-	// Snow
-	if (phrase.includes('snow')) return '❄️'
-
-	// Freezing rain
-	if (phrase.includes('freezing rain')) return '🌨️'
-
-	// Rain (including drizzle and showers)
+	if (phrase.includes('clear')) return 'sunny-outline'
+	if (phrase.includes('overcast') || phrase.includes('fog'))
+		return 'cloud-outline'
+	if (phrase.includes('thunderstorm')) return 'thunderstorm-outline'
+	if (phrase.includes('snow')) return 'snow-outline'
 	if (
 		phrase.includes('rain') ||
 		phrase.includes('drizzle') ||
 		phrase.includes('shower')
 	)
-		return '🌧️'
+		return 'rainy-outline'
+	return 'partly-sunny-outline'
+}
 
-	// Default
-	return '🌤️'
+const count = (total: number, noun: string) =>
+	`${total} ${noun}${total === 1 ? '' : 's'}`
+
+interface StopProps {
+	number: number
+	color: string
+	name: string
+	description: string
+	details: {
+		icon: React.ComponentProps<typeof IconText>['icon']
+		text: string | null | undefined | false
+	}[]
+	isLast: boolean
+}
+
+function Stop({
+	number,
+	color,
+	name,
+	description,
+	details,
+	isLast,
+}: StopProps) {
+	return (
+		<View style={styles.stop}>
+			<View style={styles.stopRail}>
+				<View style={[styles.stopNumber, { borderColor: color }]}>
+					<Text style={styles.stopNumberText}>{number}</Text>
+				</View>
+				{!isLast && (
+					<View
+						style={[styles.stopLine, { backgroundColor: color }]}
+					/>
+				)}
+			</View>
+			<View style={[styles.stopContent, !isLast && styles.stopGap]}>
+				<Text style={styles.stopName}>{name}</Text>
+				<Text style={styles.secondaryText}>{description}</Text>
+				{details.map(
+					({ icon, text }) =>
+						text && (
+							<IconText
+								key={icon}
+								icon={icon}
+								color={palette.text}
+								style={styles.stopDetail}
+							>
+								{text}
+							</IconText>
+						),
+				)}
+			</View>
+		</View>
+	)
 }
 
 export function DayCard({
@@ -62,6 +104,9 @@ export function DayCard({
 	isFirst = false,
 }: DayCardProps) {
 	const [expanded, setExpanded] = useState(isFirst)
+	const { day, places, foodPlaces, timeSummary, route, weather } =
+		dayItinerary
+	const color = getDayColor(day)
 
 	return (
 		<View style={styles.container}>
@@ -69,222 +114,133 @@ export function DayCard({
 				style={styles.header}
 				onPress={() => setExpanded(!expanded)}
 				activeOpacity={0.7}
+				accessibilityRole="button"
+				accessibilityState={{ expanded }}
 			>
-				<View style={styles.headerLeft}>
-					<View
-						style={[
-							styles.dayBadge,
-							{ backgroundColor: getDayColor(dayItinerary.day) },
-						]}
-					>
-						<Text
-							style={[styles.dayBadgeText, { color: '#ffffff' }]}
-						>
-							Day {dayItinerary.day}
+				<View style={styles.headerInfo}>
+					<View style={styles.dayRow}>
+						{/* Same colour as this day's line and markers on the map */}
+						<View
+							style={[styles.dayDot, { backgroundColor: color }]}
+						/>
+						<Text style={styles.dayText}>
+							Day {day}, {formatDate(new Date(dayDate))}
 						</Text>
 					</View>
-					<View style={styles.headerInfo}>
-						<Text style={styles.dateText}>
-							{formatDate(new Date(dayDate))}
-						</Text>
-						<Text style={styles.headerTitle}>
-							{dayItinerary.places.length} places •{' '}
-							{dayItinerary.foodPlaces.length} restaurants
-						</Text>
-						{dayItinerary.timeSummary && (
-							<Text style={styles.routeText}>
-								⏱️{' '}
-								{formatRouteDuration(
-									dayItinerary.timeSummary.totalMinutes * 60,
-								)}{' '}
-								total
-							</Text>
-						)}
-						{dayItinerary.route && (
-							<Text style={styles.routeText}>
-								🚶{' '}
-								{formatRouteDistance(
-									dayItinerary.route.distanceMeters,
-								)}{' '}
-								•{' '}
-								{formatRouteDuration(
-									dayItinerary.route.durationSeconds,
-								)}
-								{dayItinerary.route.source === 'google' &&
-									' • Google Maps'}
-							</Text>
-						)}
-					</View>
-				</View>
-				<View style={styles.headerRight}>
-					{dayItinerary.weather ? (
-						<View style={styles.weatherContainer}>
-							<Text style={styles.weatherIcon}>
-								{getWeatherIcon(dayItinerary.weather.dayPhrase)}
-							</Text>
-							<View style={styles.weatherInfo}>
-								<Text style={styles.weatherTemp}>
-									{Math.round(
-										dayItinerary.weather.temperature.minC,
-									)}
-									°-
-									{Math.round(
-										dayItinerary.weather.temperature.maxC,
-									)}
-									°
-								</Text>
-								{dayItinerary.weather.precipitationProbability != null && dayItinerary.weather.precipitationProbability !== '' ? (
-									<Text style={styles.weatherPrecip}>
-										💧 {dayItinerary.weather.precipitationProbability}%
-									</Text>
-								) : (
-									<Text style={styles.weatherPrecip}>
-										💧
-									</Text>
-								)}
-							</View>
-						</View>
-					) : (
-						<View style={styles.weatherUnavailableContainer}>
-							<Text style={styles.weatherUnavailableIcon}>
-								ℹ️
-							</Text>
-							<Text style={styles.weatherUnavailableText}>
-								Weather{'\n'}unavailable
-							</Text>
-						</View>
+					<IconText icon="location-outline">
+						{count(places.length, 'place')}
+						{foodPlaces.length > 0 &&
+							`, ${count(foodPlaces.length, 'restaurant')}`}
+					</IconText>
+					{timeSummary && (
+						<IconText icon="time-outline">
+							{formatRouteDuration(timeSummary.totalMinutes * 60)}{' '}
+							in total
+						</IconText>
 					)}
-					<Text style={styles.expandIcon}>
-						{expanded ? '▲' : '▼'}
-					</Text>
+					{route && (
+						<IconText icon="walk-outline">
+							{formatRouteDistance(route.distanceMeters)} on foot,{' '}
+							{formatRouteDuration(route.durationSeconds)}
+							{route.source === 'google' && ' (Google Maps)'}
+						</IconText>
+					)}
 				</View>
+				{weather ? (
+					<View style={styles.weather}>
+						<View style={styles.weatherRow}>
+							<Ionicons
+								name={getWeatherIcon(weather.dayPhrase)}
+								size={18}
+								color={palette.text}
+								accessibilityLabel={weather.dayPhrase}
+							/>
+							<Text style={styles.temperature}>
+								{Math.round(weather.temperature.minC)}–
+								{Math.round(weather.temperature.maxC)}°C
+							</Text>
+						</View>
+						{weather.precipitationProbability != null && (
+							<IconText icon="water-outline">
+								{weather.precipitationProbability}% rain
+							</IconText>
+						)}
+					</View>
+				) : (
+					<Text style={styles.secondaryText}>No forecast</Text>
+				)}
+				<Ionicons
+					name={expanded ? 'chevron-up' : 'chevron-down'}
+					size={20}
+					color={palette.icon}
+				/>
 			</TouchableOpacity>
 
-			{expanded && (
-				<View style={styles.content}>
-					{/* Places Section */}
-					{dayItinerary.places.length > 0 && (
-						<View style={styles.section}>
-							<View style={styles.sectionHeader}>
-								<Text style={styles.sectionIcon}>📍</Text>
-								<Text style={styles.sectionTitle}>
-									Places to Visit
-								</Text>
-							</View>
-							{dayItinerary.places.map((place, index) => (
-								<View key={index} style={styles.item}>
-									<View
-										style={[
-											styles.itemNumber,
-											{
-												backgroundColor: getDayColor(
-													dayItinerary.day,
-												),
-											},
-										]}
-									>
-										<Text style={styles.itemNumberText}>
-											{index + 1}
-										</Text>
-									</View>
-									<View style={styles.itemContent}>
-										<Text style={styles.itemName}>
-											{place.name}
-										</Text>
-										<Text style={styles.itemDescription}>
-											{place.description}
-										</Text>
-										{place.travelFromPrevious && (
-											<Text style={styles.itemTime}>
-												🚶{' '}
-												{formatRouteDistance(
-													place.travelFromPrevious
-														.distanceMeters,
-												)}{' '}
-												•{' '}
-												{formatRouteDuration(
-													place.travelFromPrevious
-														.durationSeconds,
-												)}{' '}
-												from previous place
-											</Text>
-										)}
-										{place.visitDurationMinutes != null && (
-											<Text style={styles.itemTime}>
-												⏱️{' '}
-												{formatRouteDuration(
-													place.visitDurationMinutes * 60,
-												)}{' '}
-												visit
-											</Text>
-										)}
-										{place.timeSavedIfSkippedMinutes != null && (
-											<Text style={styles.itemSkip}>
-												Skip and save about{' '}
-												{formatRouteDuration(
-													place.timeSavedIfSkippedMinutes *
-														60,
-												)}
-											</Text>
-										)}
-									</View>
-								</View>
-							))}
-						</View>
-					)}
-
-					{/* Food Places Section */}
-					{dayItinerary.foodPlaces.length > 0 && (
-						<View
-							style={[
-								styles.section,
-								dayItinerary.places.length > 0 &&
-								styles.sectionWithMargin,
+			{expanded && places.length > 0 && (
+				<View style={styles.section}>
+					<View style={styles.sectionHeader}>
+						<Ionicons name="location" size={20} color={color} />
+						<Text style={styles.sectionTitle}>Places to visit</Text>
+					</View>
+					{places.map((place, index) => (
+						<Stop
+							key={index}
+							number={index + 1}
+							isLast={index === places.length - 1}
+							color={color}
+							name={place.name}
+							description={place.description}
+							details={[
+								{
+									icon: 'walk-outline',
+									text:
+										place.travelFromPrevious &&
+										`${formatRouteDuration(place.travelFromPrevious.durationSeconds)} walk from stop ${index} (${formatRouteDistance(place.travelFromPrevious.distanceMeters)})`,
+								},
+								{
+									icon: 'time-outline',
+									text:
+										place.visitDurationMinutes != null &&
+										`${formatRouteDuration(place.visitDurationMinutes * 60)} visit`,
+								},
+								{
+									icon: 'play-skip-forward-outline',
+									text:
+										place.timeSavedIfSkippedMinutes != null &&
+										`Skip and save about ${formatRouteDuration(place.timeSavedIfSkippedMinutes * 60)}`,
+								},
 							]}
-						>
-							<View style={styles.sectionHeader}>
-								<Text style={styles.sectionIcon}>🍽️</Text>
-								<Text style={styles.sectionTitle}>
-									Where to Eat
-								</Text>
-							</View>
-							{dayItinerary.foodPlaces.map((foodPlace, index) => (
-								<View key={index} style={styles.item}>
-									<View
-										style={[
-											styles.itemNumber,
-											{
-												backgroundColor: getDayColor(
-													dayItinerary.day,
-												),
-											},
-										]}
-									>
-										<Text style={styles.itemNumberText}>
-											{index + 1}
-										</Text>
-									</View>
-									<View style={styles.itemContent}>
-										<Text style={styles.itemName}>
-											{foodPlace.name}
-										</Text>
-										<Text style={styles.itemDescription}>
-											{foodPlace.description}
-										</Text>
-										{foodPlace.visitDurationMinutes != null && (
-											<Text style={styles.itemTime}>
-												⏱️{' '}
-												{formatRouteDuration(
-													foodPlace.visitDurationMinutes *
-														60,
-												)}
-											</Text>
-										)}
-									</View>
-								</View>
-							))}
-						</View>
-					)}
+						/>
+					))}
+				</View>
+			)}
+
+			{expanded && foodPlaces.length > 0 && (
+				<View style={styles.section}>
+					<View style={styles.sectionHeader}>
+						<Ionicons name="restaurant" size={20} color={color} />
+						<Text style={styles.sectionTitle}>Where to eat</Text>
+					</View>
+					{foodPlaces.map((foodPlace, index) => (
+						<Stop
+							key={index}
+							number={index + 1}
+							isLast={index === foodPlaces.length - 1}
+							color={color}
+							name={foodPlace.name}
+							description={foodPlace.description}
+							details={[
+								{
+									icon: 'time-outline',
+									text:
+										foodPlace.visitDurationMinutes != null &&
+										formatRouteDuration(
+											foodPlace.visitDurationMinutes * 60,
+										),
+								},
+							]}
+						/>
+					))}
 				</View>
 			)}
 		</View>
@@ -293,183 +249,114 @@ export function DayCard({
 
 const styles = StyleSheet.create({
 	container: {
-		backgroundColor: '#ffffff',
-		borderRadius: 16,
-		borderWidth: 1,
-		borderColor: '#f1f5f9',
 		marginBottom: 12,
-		overflow: 'hidden',
-		shadowColor: '#000',
-		shadowOffset: { width: 0, height: 2 },
-		shadowOpacity: 0.05,
-		shadowRadius: 8,
-		elevation: 2,
+		borderRadius: 20,
+		borderWidth: 1,
+		borderColor: palette.secondary,
+		backgroundColor: palette.background,
 	},
 	header: {
 		flexDirection: 'row',
 		alignItems: 'center',
-		justifyContent: 'space-between',
-		paddingVertical: 20,
-		paddingHorizontal: 10,
-		backgroundColor: '#ffffff',
-	},
-	headerLeft: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		flex: 1,
 		gap: 12,
+		padding: 16,
 	},
 	headerInfo: {
 		flex: 1,
-		gap: 2,
 	},
-	dateText: {
-		fontSize: 15,
-		fontWeight: '600',
-		color: '#1f2937',
+	dayRow: {
+		flexDirection: 'row',
+		alignItems: 'center',
+		gap: 8,
+		marginBottom: 2,
 	},
-	dayBadge: {
-		backgroundColor: '#f0f4ff',
-		paddingHorizontal: 6,
-		paddingVertical: 6,
-		borderRadius: 12,
+	dayDot: {
+		width: 12,
+		height: 12,
+		borderRadius: 6,
 	},
-	dayBadgeText: {
-		fontSize: 14,
-		fontWeight: '600',
-		color: '#6366f1',
-	},
-	headerTitle: {
-		fontSize: 14,
-		fontWeight: '500',
-		color: '#6b7280',
+	dayText: {
 		flex: 1,
+		fontSize: 18,
+		lineHeight: 24,
+		fontWeight: '800',
+		letterSpacing: -0.2,
+		color: palette.text,
 	},
-	routeText: {
-		fontSize: 13,
-		fontWeight: '500',
-		color: '#6b7280',
+	secondaryText: {
+		fontSize: 14,
+		lineHeight: 20,
+		color: palette.icon,
 	},
-	headerRight: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		gap: 6,
+	weather: {
+		alignItems: 'flex-end',
 	},
-	weatherContainer: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		gap: 3,
-		backgroundColor: '#f0f9ff',
-		paddingHorizontal: 10,
-		paddingVertical: 6,
-		borderRadius: 12,
-	},
-	weatherIcon: {
-		fontSize: 16,
-	},
-	weatherInfo: {
-		gap: 2,
-	},
-	weatherTemp: {
-		fontSize: 12,
-		fontWeight: '600',
-		color: '#0369a1',
-	},
-	weatherPrecip: {
-		fontSize: 10,
-		fontWeight: '500',
-		color: '#0284c7',
-	},
-	weatherUnavailableContainer: {
+	weatherRow: {
 		flexDirection: 'row',
 		alignItems: 'center',
 		gap: 4,
-		backgroundColor: '#f8fafc',
-		paddingHorizontal: 8,
-		paddingVertical: 4,
-		borderRadius: 8,
 	},
-	weatherUnavailableIcon: {
-		fontSize: 10,
-	},
-	weatherUnavailableText: {
-		fontSize: 10,
-		fontWeight: '400',
-		color: '#94a3b8',
-	},
-	expandIcon: {
-		fontSize: 12,
-		color: '#9ca3af',
-		marginLeft: 8,
-	},
-	content: {
-		borderTopWidth: 1,
-		borderTopColor: '#f1f5f9',
-		backgroundColor: '#fafbfc',
+	temperature: {
+		fontSize: 14,
+		lineHeight: 20,
+		fontWeight: '600',
+		color: palette.text,
 	},
 	section: {
-		padding: 20,
-	},
-	sectionWithMargin: {
-		paddingTop: 0,
+		padding: 16,
+		borderTopWidth: 1,
+		borderTopColor: palette.secondary,
 	},
 	sectionHeader: {
 		flexDirection: 'row',
 		alignItems: 'center',
-		marginBottom: 16,
 		gap: 8,
-	},
-	sectionIcon: {
-		fontSize: 18,
+		marginBottom: 14,
 	},
 	sectionTitle: {
 		fontSize: 16,
-		fontWeight: '600',
-		color: '#1f2937',
+		lineHeight: 22,
+		fontWeight: '700',
+		color: palette.text,
 	},
-	item: {
+	stop: {
 		flexDirection: 'row',
-		marginBottom: 16,
 		gap: 12,
 	},
-	itemNumber: {
-		width: 28,
-		height: 28,
-		borderRadius: 14,
-		backgroundColor: '#6366f1',
+	stopRail: {
+		alignItems: 'center',
+	},
+	stopLine: {
+		flex: 1,
+		width: 3,
+	},
+	stopNumber: {
+		width: 32,
+		height: 32,
+		borderRadius: 16,
+		borderWidth: 3,
 		alignItems: 'center',
 		justifyContent: 'center',
-		marginTop: 2,
 	},
-	itemNumberText: {
-		fontSize: 12,
-		fontWeight: '600',
-		color: '#ffffff',
-	},
-	itemContent: {
-		flex: 1,
-	},
-	itemName: {
-		fontSize: 15,
-		fontWeight: '600',
-		color: '#1f2937',
-		marginBottom: 4,
-		lineHeight: 20,
-	},
-	itemDescription: {
-		fontSize: 14,
-		color: '#6b7280',
-		lineHeight: 20,
-	},
-	itemTime: {
+	stopNumberText: {
 		fontSize: 13,
-		fontWeight: '500',
-		color: '#6b7280',
-		marginTop: 4,
+		fontWeight: '700',
+		color: palette.text,
 	},
-	itemSkip: {
-		fontSize: 12,
-		color: '#6b7280',
-		marginTop: 4,
+	stopContent: {
+		flex: 1,
+		paddingTop: 4,
+	},
+	stopGap: {
+		paddingBottom: 20,
+	},
+	stopName: {
+		fontSize: 17,
+		lineHeight: 24,
+		fontWeight: '700',
+		color: palette.text,
+	},
+	stopDetail: {
+		fontWeight: '500',
 	},
 })

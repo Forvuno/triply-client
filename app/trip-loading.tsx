@@ -1,3 +1,7 @@
+import Button from '@/components/ui/Button';
+import PhotoScreen from '@/components/ui/PhotoScreen';
+import RouteLine from '@/components/ui/RouteLine';
+import Colors from '@/constants/Colors';
 import { Logger } from '@/services/logger';
 import { formatDateOnly } from '@/utils/date';
 import { useRouter } from 'expo-router';
@@ -10,11 +14,8 @@ import {
 	BackHandler,
 	Platform,
 	StyleSheet,
-	Text,
-	TouchableOpacity,
-	View
+	Text
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTripContext } from '../contexts/TripContext';
 import { tripService } from '../services/trip/service';
 
@@ -22,6 +23,8 @@ import Constants, { ExecutionEnvironment } from 'expo-constants';
 
 type ExpoNotificationsModule = typeof import('expo-notifications')
 type NotificationSubscription = { remove: () => void }
+
+const palette = Colors.light
 
 const isExpoGo =
 	Constants.executionEnvironment === ExecutionEnvironment.StoreClient
@@ -45,31 +48,11 @@ if (NotificationsModule) {
 }
 
 const loadingSteps = [
-	{
-		icon: '✈️',
-		title: 'Planning your journey',
-		description: 'Finding the best routes for you',
-	},
-	{
-		icon: '🗺️',
-		title: 'Exploring destinations',
-		description: 'Discovering amazing places',
-	},
-	{
-		icon: '🍽️',
-		title: 'Scouting food spots',
-		description: "Curating can't-miss eats",
-	},
-	{
-		icon: '🎯',
-		title: 'Personalizing your trip',
-		description: 'Matching your preferences',
-	},
-	{
-		icon: '✨',
-		title: 'Finalizing details',
-		description: 'Almost ready!',
-	},
+	{ icon: '✈️', title: 'Planning the route' },
+	{ icon: '🗺️', title: 'Choosing places to visit' },
+	{ icon: '🍽️', title: 'Finding places to eat' },
+	{ icon: '🎯', title: 'Matching your interests' },
+	{ icon: '✨', title: 'Putting the days together' },
 ]
 
 export default function TripLoadingScreen() {
@@ -426,157 +409,64 @@ export default function TripLoadingScreen() {
 		]).start()
 	}, [currentStep, fadeAnim])
 
+	// Moves through the trip's cities along with the steps
+	const city = selectedCities[currentStep % selectedCities.length]?.city
+
 	return (
-		<SafeAreaView style={styles.container}>
-			<View style={styles.content}>
-				{/* Cancel button */}
-				<TouchableOpacity
-					style={styles.cancelButton}
-					onPress={handleCancel}
-				>
-					<Text style={styles.cancelButtonText}>Cancel</Text>
-				</TouchableOpacity>
-
-				<View style={styles.centerContent}>
-					{/* Progress indicator */}
-					<View style={styles.progressContainer}>
-						{loadingSteps.map((_, index) => (
-							<View
-								key={index}
-								style={[
-									styles.progressDot,
-									index <= currentStep &&
-									styles.progressDotActive,
-								]}
-							/>
-						))}
-					</View>
-
-					{/* Animated content */}
-					<Animated.View
-						style={[styles.animatedContent, { opacity: fadeAnim }]}
-					>
-						<Text style={styles.icon}>
-							{loadingSteps[currentStep].icon}
-						</Text>
-						<Text style={styles.title}>
-							{loadingSteps[currentStep].title}
-						</Text>
-						<Text style={styles.description}>
-							{loadingSteps[currentStep].description}
-						</Text>
-					</Animated.View>
-
-					{/* Loading spinner */}
-					<View style={styles.spinnerContainer}>
-						<ActivityIndicator size="large" color="#6366f1" />
-					</View>
-
-					{/* Bottom text */}
-					<Text style={styles.bottomText}>
-						This may take a few moments...
-					</Text>
-					<Text style={styles.backgroundTip}>
-						Need to check something else?{' '}
-						{NotificationsModule && notificationsEnabled
-							? 'You can switch apps and we will send a notification once your trip is ready.'
-							: 'You can switch apps and return here once your trip is ready.'}
-					</Text>
-				</View>
-			</View>
-		</SafeAreaView>
+		<PhotoScreen
+			city={city?.name}
+			imageUrl={city?.imageUrl}
+			heroHeight={440}
+			title={
+				selectedCities.length > 0
+					? `Planning ${selectedCities.map((sc) => sc.city.name).join(', ')}`
+					: 'Planning your trip'
+			}
+			footer={
+				<Button title="Cancel" variant="ghost" onPress={handleCancel} />
+			}
+		>
+			<RouteLine stops={loadingSteps.length} reached={currentStep} />
+			<Animated.View style={[styles.step, { opacity: fadeAnim }]}>
+				<Text style={styles.stepIcon}>
+					{loadingSteps[currentStep].icon}
+				</Text>
+				<Text style={styles.stepText} accessibilityLiveRegion="polite">
+					{loadingSteps[currentStep].title}
+				</Text>
+				<ActivityIndicator color={palette.primary} />
+			</Animated.View>
+			<Text style={styles.tip}>
+				This can take a few minutes.{' '}
+				{NotificationsModule && notificationsEnabled
+					? "You can switch apps, we'll send a notification when your trip is ready."
+					: 'You can switch apps and come back when your trip is ready.'}
+			</Text>
+		</PhotoScreen>
 	)
 }
 
 const styles = StyleSheet.create({
-	container: {
-		flex: 1,
-		backgroundColor: '#f8f9fa',
-	},
-	content: {
-		flex: 1,
-		justifyContent: 'center',
-		alignItems: 'center',
-	},
-	centerContent: {
-		flex: 1,
-		width: '100%',
-		justifyContent: 'center',
-		alignItems: 'center',
-		paddingHorizontal: 32,
-	},
-	progressContainer: {
+	step: {
 		flexDirection: 'row',
-		marginBottom: 60,
-		gap: 8,
-	},
-	progressDot: {
-		width: 8,
-		height: 8,
-		borderRadius: 4,
-		backgroundColor: '#e5e7eb',
-	},
-	progressDotActive: {
-		backgroundColor: '#6366f1',
-	},
-	animatedContent: {
 		alignItems: 'center',
-		marginBottom: 60,
+		gap: 12,
+		marginTop: 20,
 	},
-	icon: {
-		fontSize: 80,
-		marginBottom: 24,
+	stepIcon: {
+		fontSize: 32,
 	},
-	title: {
-		fontSize: 28,
-		fontWeight: '700',
-		color: '#1f2937',
-		marginBottom: 12,
-		textAlign: 'center',
-	},
-	description: {
-		fontSize: 16,
-		color: '#6b7280',
-		textAlign: 'center',
+	stepText: {
+		flex: 1,
+		fontSize: 18,
 		lineHeight: 24,
-	},
-	spinnerContainer: {
-		marginBottom: 40,
-	},
-	bottomText: {
-		fontSize: 14,
-		color: '#9ca3af',
-		textAlign: 'center',
-	},
-	backgroundTip: {
-		marginTop: 8,
-		fontSize: 14,
-		color: '#6b7280',
-		textAlign: 'center',
-		lineHeight: 20,
-	},
-	cancelButton: {
-		position: 'absolute',
-		top: 20,
-		right: 20,
-		paddingHorizontal: 20,
-		paddingVertical: 10,
-		backgroundColor: '#fff',
-		borderRadius: 8,
-		borderWidth: 1,
-		borderColor: '#e5e7eb',
-		shadowColor: '#000',
-		shadowOffset: {
-			width: 0,
-			height: 2,
-		},
-		shadowOpacity: 0.1,
-		shadowRadius: 3,
-		elevation: 3,
-	},
-	cancelButtonText: {
-		fontSize: 14,
 		fontWeight: '600',
-		color: '#6b7280',
+		color: palette.text,
+	},
+	tip: {
+		marginTop: 12,
+		fontSize: 16,
+		lineHeight: 24,
+		color: palette.icon,
 	},
 })

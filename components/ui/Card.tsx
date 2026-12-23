@@ -48,7 +48,7 @@ const styles = StyleSheet.create({
 	default: {
 		backgroundColor: '#fff',
 		borderWidth: 1,
-		borderColor: '#f1f5f9',
+		borderColor: '#e5e7eb',
 	},
 	elevated: {
 		backgroundColor: '#fff',

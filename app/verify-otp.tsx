@@ -1,22 +1,19 @@
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { usePlaceholderColor } from '@/hooks/usePlaceholderColor'
+import Button from '@/components/ui/Button'
+import PhotoScreen from '@/components/ui/PhotoScreen'
+import TextField from '@/components/ui/TextField'
 import { authService } from '@/services/auth/service'
 import { ApiError } from '@/services/http-client'
 import { Logger } from '@/services/logger'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import React, { useEffect, useRef, useState } from 'react'
 import {
-	ActivityIndicator,
 	Alert,
 	StyleSheet,
-	Text,
-	TextInput,
 	type TextInputInstance,
-	TouchableOpacity,
-	View} from 'react-native'
+	View,
+} from 'react-native'
 
 export default function VerifyOtpScreen() {
-	const placeholderColor = usePlaceholderColor()
 	const [otpCode, setOtpCode] = useState('')
 	const [loading, setLoading] = useState(false)
 	const [resendLoading, setResendLoading] = useState(false)
@@ -132,169 +129,67 @@ export default function VerifyOtpScreen() {
 	}
 
 	return (
-		<SafeAreaView style={styles.container}>
+		<PhotoScreen
+			heroHeight={240}
+			title="Check your email"
+			subtitle={`We sent a 6-digit code to ${email}.`}
+		>
 			<View style={styles.content}>
-				<Text style={styles.title}>Verify Your Email</Text>
-				<Text style={styles.subtitle}>
-					We&apos;ve sent a 6-digit code to {email}
-				</Text>
+				<TextField
+					ref={otpInputRef}
+					label="Code"
+					style={styles.code}
+					value={otpCode}
+					onChangeText={(text) => {
+						// Only allow numbers and limit to 6 digits
+						const numericText = text
+							.replace(/[^0-9]/g, '')
+							.substring(0, 6)
+						setOtpCode(numericText)
+					}}
+					keyboardType="numeric"
+					maxLength={6}
+					autoCapitalize="none"
+					autoCorrect={false}
+				/>
 
-				<View style={styles.otpContainer}>
-					<TextInput
-						ref={otpInputRef}
-						style={styles.otpInput}
-						placeholder="Enter 6-digit code"
-						placeholderTextColor={placeholderColor}
-						value={otpCode}
-						onChangeText={(text) => {
-							// Only allow numbers and limit to 6 digits
-							const numericText = text
-								.replace(/[^0-9]/g, '')
-								.substring(0, 6)
-							setOtpCode(numericText)
-						}}
-						keyboardType="numeric"
-						maxLength={6}
-						autoCapitalize="none"
-						autoCorrect={false}
-					/>
-				</View>
-
-				<TouchableOpacity
-					style={[
-						styles.verifyButton,
-						loading && styles.verifyButtonDisabled,
-					]}
+				<Button
+					title="Verify"
+					size="large"
+					loading={loading}
 					onPress={handleVerifyOtp}
-					disabled={loading}
-				>
-					{loading ? (
-						<ActivityIndicator color="#fff" />
-					) : (
-						<Text style={styles.verifyButtonText}>
-							Verify & Continue
-						</Text>
-					)}
-				</TouchableOpacity>
-
-				<View style={styles.resendContainer}>
-					{canResend ? (
-						<TouchableOpacity
-							onPress={handleResendOtp}
-							disabled={resendLoading}
-						>
-							<Text style={styles.resendText}>
-								{resendLoading ? 'Sending...' : 'Resend Code'}
-							</Text>
-						</TouchableOpacity>
-					) : (
-						<Text style={styles.timerText}>
-							Resend code in {formatTime(timer)}
-						</Text>
-					)}
-				</View>
-
-				<TouchableOpacity
-					style={styles.backButton}
+				/>
+				<Button
+					title={
+						canResend
+							? 'Send a new code'
+							: `Send a new code in ${formatTime(timer)}`
+					}
+					variant="ghost"
+					disabled={!canResend}
+					loading={resendLoading}
+					onPress={handleResendOtp}
+				/>
+				<Button
+					title="Back to sign up"
+					variant="ghost"
 					onPress={() => router.back()}
-				>
-					<Text style={styles.backButtonText}>
-						Back to Registration
-					</Text>
-				</TouchableOpacity>
+				/>
 			</View>
-		</SafeAreaView>
+		</PhotoScreen>
 	)
 }
 
 const styles = StyleSheet.create({
-	container: {
-		flex: 1,
-		backgroundColor: '#f8f9fa',
-	},
 	content: {
-		flex: 1,
-		paddingHorizontal: 24,
-		justifyContent: 'center',
+		width: '100%',
+		maxWidth: 480,
+		alignSelf: 'center',
+		gap: 20,
 	},
-	title: {
-		fontSize: 36,
-		fontWeight: '800',
-		textAlign: 'center',
-		marginBottom: 12,
-		color: '#1f2937',
-		letterSpacing: -0.5,
-	},
-	subtitle: {
-		fontSize: 18,
-		textAlign: 'center',
-		marginBottom: 48,
-		color: '#6b7280',
-		lineHeight: 26,
-		paddingHorizontal: 16,
-	},
-	otpContainer: {
-		marginBottom: 40,
-	},
-	otpInput: {
-		borderWidth: 2,
-		borderColor: '#6366f1',
-		borderRadius: 16,
-		paddingHorizontal: 20,
-		paddingVertical: 24,
+	code: {
 		fontSize: 28,
-		fontWeight: '800',
-		backgroundColor: '#fff',
-		letterSpacing: 4,
-		color: '#1f2937',
-		shadowColor: '#6366f1',
-		shadowOffset: { width: 0, height: 4 },
-		shadowOpacity: 0.2,
-		shadowRadius: 8,
-		elevation: 4,
-	},
-	verifyButton: {
-		backgroundColor: '#6366f1',
-		borderRadius: 16,
-		paddingVertical: 18,
-		marginBottom: 32,
-		shadowColor: '#6366f1',
-		shadowOffset: { width: 0, height: 4 },
-		shadowOpacity: 0.3,
-		shadowRadius: 8,
-		elevation: 4,
-	},
-	verifyButtonDisabled: {
-		backgroundColor: '#d1d5db',
-		shadowOpacity: 0.1,
-	},
-	verifyButtonText: {
-		color: '#fff',
-		fontSize: 18,
 		fontWeight: '700',
-		textAlign: 'center',
-	},
-	resendContainer: {
-		alignItems: 'center',
-		marginBottom: 40,
-	},
-	resendText: {
-		color: '#6366f1',
-		fontSize: 17,
-		fontWeight: '700',
-	},
-	timerText: {
-		color: '#6b7280',
-		fontSize: 17,
-		fontWeight: '500',
-	},
-	backButton: {
-		alignItems: 'center',
-		paddingVertical: 12,
-	},
-	backButtonText: {
-		color: '#6b7280',
-		fontSize: 16,
-		fontWeight: '500',
+		letterSpacing: 8,
 	},
 })

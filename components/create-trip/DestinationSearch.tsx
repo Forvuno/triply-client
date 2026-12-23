@@ -1,5 +1,8 @@
+import CityPhoto from '@/components/ui/CityPhoto'
 import SearchBar from '@/components/ui/SearchBar'
+import Colors from '@/constants/Colors'
 import { City } from '@/services/city/types'
+import { Ionicons } from '@expo/vector-icons'
 import React from 'react'
 import {
 	ActivityIndicator,
@@ -8,6 +11,8 @@ import {
 	TouchableOpacity,
 	View,
 } from 'react-native'
+
+const palette = Colors.light
 
 interface CityWithCriteria {
 	city: City
@@ -40,163 +45,108 @@ export default function DestinationSearch({
 	onCitySelect,
 }: DestinationSearchProps) {
 	return (
-		<View style={styles.container}>
-			{/* Search Box */}
+		<View>
 			<SearchBar
 				value={searchQuery}
 				onChangeText={onSearchQueryChange}
 				onSubmitEditing={onSearch}
 				onSearchPress={onSearch}
-				placeholder="Search destinations..."
+				placeholder="Search for a city"
+				placeholderTextColor={palette.icon}
+				accessibilityLabel="Search for a city"
 				autoCapitalize="words"
 				returnKeyType="search"
-				variant="elevated"
+				variant="filled"
 				size="large"
-				containerStyle={styles.searchContainer}
+				containerStyle={styles.searchBar}
 			/>
 
-			{/* Search Results */}
-			{(hasSearched || searchQuery) && (
-				<View style={styles.searchResults}>
-					{isSearching ? (
-						<View style={styles.loadingContainer}>
-							<ActivityIndicator size="small" color="#007AFF" />
-							<Text style={styles.loadingText}>Searching...</Text>
-						</View>
-					) : searchResults.length > 0 ? (
-						<View style={styles.resultsGrid}>
-							{searchResults.map((city) => {
-								const isSelected = selectedCities.some(
-									(sc) => sc.city.id === city.id,
-								)
-								return (
-									<TouchableOpacity
-										key={city.id}
-										style={[
-											styles.resultCard,
-											isSelected && styles.selectedCard,
-										]}
-										onPress={() => onCitySelect(city)}
-									>
-										<View style={styles.cardHeader}>
-											<Text style={styles.cityName}>
-												{city.name}
-											</Text>
-											{isSelected && (
-												<Text
-													style={styles.selectedBadge}
-												>
-													✓
-												</Text>
-											)}
-										</View>
-										<Text style={styles.countryName}>
-											{city.country.name}
-										</Text>
-										<Text style={styles.population}>
-											Population:{' '}
-											{city.population.toLocaleString()}
-										</Text>
-									</TouchableOpacity>
-								)
-							})}
-						</View>
-					) : hasSearched ? (
-						<Text style={styles.noResults}>
-							No cities found for &quot;{searchQuery}&quot;
-						</Text>
-					) : null}
-				</View>
-			)}
+			{(hasSearched || !!searchQuery) &&
+				(isSearching ? (
+					<ActivityIndicator
+						style={styles.loading}
+						color={palette.primary}
+						accessibilityLabel="Searching"
+					/>
+				) : searchResults.length > 0 ? (
+					searchResults.map((city) => {
+						const isSelected = selectedCities.some(
+							(sc) => sc.city.id === city.id,
+						)
+						return (
+							<TouchableOpacity
+								key={city.id}
+								style={styles.result}
+								onPress={() => onCitySelect(city)}
+								accessibilityRole="button"
+								accessibilityLabel={`${city.name}, ${city.country.name}`}
+								accessibilityState={{ selected: isSelected }}
+							>
+								<CityPhoto
+									city={city.name}
+									imageUrl={city.imageUrl}
+									style={styles.resultPhoto}
+								/>
+								<View style={styles.resultText}>
+									<Text style={styles.cityName}>
+										{city.name}
+									</Text>
+									<Text style={styles.secondaryText}>
+										{city.country.name}, population{' '}
+										{city.population.toLocaleString('en-US')}
+									</Text>
+								</View>
+								<Ionicons
+									name={isSelected ? 'checkmark' : 'add'}
+									size={24}
+									color={palette.primary}
+								/>
+							</TouchableOpacity>
+						)
+					})
+				) : hasSearched ? (
+					<Text style={[styles.secondaryText, styles.noResults]}>
+						No cities found for &quot;{searchQuery}&quot;
+					</Text>
+				) : null)}
 		</View>
 	)
 }
 
 const styles = StyleSheet.create({
-	container: {
-		marginBottom: 32,
+	searchBar: {
+		borderColor: palette.icon,
+		backgroundColor: palette.background,
 	},
-	searchContainer: {
-		marginBottom: 20,
+	loading: {
+		marginTop: 24,
 	},
-	searchResults: {
-		// Removed marginBottom since it's now handled by the container
-	},
-	loadingContainer: {
+	result: {
 		flexDirection: 'row',
-		justifyContent: 'center',
 		alignItems: 'center',
-		padding: 20,
+		gap: 14,
+		marginTop: 12,
 	},
-	loadingText: {
-		marginLeft: 10,
-		fontSize: 16,
-		color: '#666',
-	},
-	resultsGrid: {
-		gap: 12,
-	},
-	resultCard: {
-		backgroundColor: '#fff',
-		padding: 20,
+	resultPhoto: {
+		width: 72,
+		height: 72,
 		borderRadius: 16,
-		marginBottom: 16,
-		borderWidth: 1,
-		borderColor: '#f1f5f9',
-		shadowColor: '#000',
-		shadowOffset: {
-			width: 0,
-			height: 2,
-		},
-		shadowOpacity: 0.05,
-		shadowRadius: 8,
-		elevation: 3,
+	},
+	resultText: {
+		flex: 1,
 	},
 	cityName: {
-		fontSize: 18,
+		fontSize: 17,
+		lineHeight: 24,
 		fontWeight: '700',
-		color: '#1f2937',
-		marginBottom: 6,
+		color: palette.text,
 	},
-	countryName: {
-		fontSize: 15,
-		color: '#6b7280',
-		marginBottom: 6,
-		fontWeight: '500',
-	},
-	population: {
-		fontSize: 13,
-		color: '#9ca3af',
+	secondaryText: {
+		fontSize: 14,
+		lineHeight: 20,
+		color: palette.icon,
 	},
 	noResults: {
-		fontSize: 14,
-		color: '#666',
-		textAlign: 'center',
-		fontStyle: 'italic',
-		padding: 20,
-	},
-	selectedCard: {
-		borderColor: '#6366f1',
-		borderWidth: 2,
-		backgroundColor: '#f0f4ff',
-		shadowColor: '#6366f1',
-		shadowOffset: {
-			width: 0,
-			height: 4,
-		},
-		shadowOpacity: 0.2,
-		shadowRadius: 8,
-		elevation: 6,
-	},
-	cardHeader: {
-		flexDirection: 'row',
-		justifyContent: 'space-between',
-		alignItems: 'flex-start',
-		marginBottom: 4,
-	},
-	selectedBadge: {
-		fontSize: 18,
-		color: '#6366f1',
-		fontWeight: 'bold',
+		marginTop: 16,
 	},
 })
