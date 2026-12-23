@@ -11,6 +11,7 @@ import {
 	StyleSheet,
 	Text,
 	TextInput,
+	type TextInputInstance,
 	TouchableOpacity,
 	View} from 'react-native'
 
@@ -27,7 +28,7 @@ export default function VerifyOtpScreen() {
 		email: string
 	}>()
 
-	const otpInputRef = useRef<TextInput>(null)
+	const otpInputRef = useRef<TextInputInstance>(null)
 
 	useEffect(() => {
 		// Auto-focus on OTP input

@@ -91,6 +91,15 @@ export function DayCard({
 							{dayItinerary.places.length} places •{' '}
 							{dayItinerary.foodPlaces.length} restaurants
 						</Text>
+						{dayItinerary.timeSummary && (
+							<Text style={styles.routeText}>
+								⏱️{' '}
+								{formatRouteDuration(
+									dayItinerary.timeSummary.totalMinutes * 60,
+								)}{' '}
+								total
+							</Text>
+						)}
 						{dayItinerary.route && (
 							<Text style={styles.routeText}>
 								🚶{' '}
@@ -185,6 +194,39 @@ export function DayCard({
 										<Text style={styles.itemDescription}>
 											{place.description}
 										</Text>
+										{place.travelFromPrevious && (
+											<Text style={styles.itemTime}>
+												🚶{' '}
+												{formatRouteDistance(
+													place.travelFromPrevious
+														.distanceMeters,
+												)}{' '}
+												•{' '}
+												{formatRouteDuration(
+													place.travelFromPrevious
+														.durationSeconds,
+												)}{' '}
+												from previous place
+											</Text>
+										)}
+										{place.visitDurationMinutes != null && (
+											<Text style={styles.itemTime}>
+												⏱️{' '}
+												{formatRouteDuration(
+													place.visitDurationMinutes * 60,
+												)}{' '}
+												visit
+											</Text>
+										)}
+										{place.timeSavedIfSkippedMinutes != null && (
+											<Text style={styles.itemSkip}>
+												Skip and save about{' '}
+												{formatRouteDuration(
+													place.timeSavedIfSkippedMinutes *
+														60,
+												)}
+											</Text>
+										)}
 									</View>
 								</View>
 							))}
@@ -229,6 +271,15 @@ export function DayCard({
 										<Text style={styles.itemDescription}>
 											{foodPlace.description}
 										</Text>
+										{foodPlace.visitDurationMinutes != null && (
+											<Text style={styles.itemTime}>
+												⏱️{' '}
+												{formatRouteDuration(
+													foodPlace.visitDurationMinutes *
+														60,
+												)}
+											</Text>
+										)}
 									</View>
 								</View>
 							))}
@@ -409,5 +460,16 @@ const styles = StyleSheet.create({
 		fontSize: 14,
 		color: '#6b7280',
 		lineHeight: 20,
+	},
+	itemTime: {
+		fontSize: 13,
+		fontWeight: '500',
+		color: '#6b7280',
+		marginTop: 4,
+	},
+	itemSkip: {
+		fontSize: 12,
+		color: '#6b7280',
+		marginTop: 4,
 	},
 })

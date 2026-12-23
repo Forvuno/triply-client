@@ -25,11 +25,19 @@ export interface Place {
 	longitude?: number
 	// Set when the coordinates came from Google, which requires attribution
 	coordinatesSource?: 'google'
+	// Null for trips created before visit durations were planned
+	visitDurationMinutes?: number | null
+	travelFromPrevious?: {
+		distanceMeters: number
+		durationSeconds: number
+	} | null
+	timeSavedIfSkippedMinutes?: number | null
 }
 
 export interface FoodPlace {
 	name: string
 	description: string
+	visitDurationMinutes?: number | null
 }
 
 export interface Weather {
@@ -58,6 +66,13 @@ export interface DayItinerary {
 	date: string
 	weather?: Weather
 	route?: DayRoute | null
+	timeSummary?: {
+		visitMinutes: number
+		mealMinutes: number
+		// Null when no route is available
+		travelMinutes: number | null
+		totalMinutes: number
+	} | null
 }
 
 export interface CityItinerary {

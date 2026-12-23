@@ -15,6 +15,7 @@ import {
 	StyleSheet,
 	Text,
 	TextInput,
+	type TextInputInstance,
 	TouchableOpacity,
 	TouchableWithoutFeedback,
 	View} from 'react-native'
@@ -25,7 +26,7 @@ export default function LoginScreen() {
 	const [password, setPassword] = useState('')
 	const [loading, setLoading] = useState(false)
 	const router = useRouter()
-	const passwordRef = useRef<TextInput>(null)
+	const passwordRef = useRef<TextInputInstance>(null)
 
 	const handleLogin = async () => {
 		if (!email || !password) {
