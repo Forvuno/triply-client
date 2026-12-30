@@ -176,6 +176,15 @@ export const tr: Strings = {
 		},
 	},
 
+	readyRoute: {
+		question: (days) => `${days} günlük hazır rota uygulansın mı?`,
+		text: 'Seçimlerinize yakın bir rotamız var. Uygularsanız yeni bir planın hazırlanmasını beklemezsiniz.',
+		budget: 'Kişi başı bütçe',
+		interests: 'Rotanın tercihleri',
+		apply: 'Rotayı uygula',
+		decline: 'Yeni plan hazırla',
+	},
+
 	planning: {
 		steps: [
 			'Rota planlanıyor',

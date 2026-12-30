@@ -175,6 +175,15 @@ export const en = {
 		categories: {} as Record<string, string>,
 	},
 
+	readyRoute: {
+		question: (days: number) => `Use our ready-made ${days}-day route?`,
+		text: 'It is close to what you chose. If you use it, there is no wait for a new plan.',
+		budget: 'Budget per person',
+		interests: 'What it covers',
+		apply: 'Use this route',
+		decline: 'Make a new plan',
+	},
+
 	planning: {
 		steps: [
 			'Planning the route',

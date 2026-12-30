@@ -3,6 +3,17 @@ export interface CreateTripCity {
 	budget: number
 	duration: number
 	criteriaIds: number[]
+	// Without it the city is planned by the AI
+	predefinedRouteId?: string
+}
+
+export interface PredefinedRoute {
+	id: string
+	cityId: number
+	duration: number
+	budgetMin: number
+	budgetMax: number
+	criteriaIds: number[]
 }
 
 export interface CreateTripRequest {

@@ -2,7 +2,7 @@
 import React, { createContext, ReactNode, useContext, useState } from 'react'
 import { City } from '../services/city/types'
 import { Criteria } from '../services/recommendation/types'
-import { TripDetails } from '../services/trip/types'
+import { CreateTripCity, TripDetails } from '../services/trip/types'
 
 export interface CityWithCriteria {
 	city: City
@@ -10,8 +10,20 @@ export interface CityWithCriteria {
 		budget: number
 		duration: number
 		criterias: Criteria[]
+		predefinedRouteId?: string
 	}
 }
+
+export const toDestination = ({
+	city,
+	data,
+}: CityWithCriteria): CreateTripCity => ({
+	cityId: city.id,
+	budget: data.budget,
+	duration: data.duration,
+	criteriaIds: data.criterias.map((c) => c.id),
+	predefinedRouteId: data.predefinedRouteId,
+})
 
 interface TripContextData {
 	selectedCity: City | null

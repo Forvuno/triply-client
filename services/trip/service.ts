@@ -3,11 +3,19 @@ import { authService } from '../auth/service'
 import { City } from '../city/types'
 import { ApiResponse, httpClient } from '../http-client'
 import { Logger } from '../logger'
-import { CreateTripRequest, MyTrip, TripDetails, TripOverview } from './types'
+import {
+	CreateTripCity,
+	CreateTripRequest,
+	MyTrip,
+	PredefinedRoute,
+	TripDetails,
+	TripOverview,
+} from './types'
 
 const ENDPOINTS = {
 	ADDITIONAL_CITIES: `${API_CONFIG.SERVICE_BASE_URL.TRAVEL}/cities/country/:id`,
 	CREATE_TRIP: `${API_CONFIG.SERVICE_BASE_URL.TRAVEL}/trips`,
+	PREDEFINED_ROUTES: `${API_CONFIG.SERVICE_BASE_URL.TRAVEL}/trips/predefined-routes/match`,
 	TRIPS_OVERVIEW: `${API_CONFIG.SERVICE_BASE_URL.TRAVEL}/trips/upcoming`,
 	TRIP_DETAILS: `${API_CONFIG.SERVICE_BASE_URL.TRAVEL}/trips/:tripId`,
 	MY_TRIPS: `${API_CONFIG.SERVICE_BASE_URL.TRAVEL}/trips`,
@@ -64,6 +72,29 @@ class TripService {
 			return validCities
 		} catch (error) {
 			Logger.error('Additional cities error:', error)
+			return []
+		}
+	}
+
+	// Ready-made routes to offer. A trip can be planned without them, so errors mean none
+	async matchPredefinedRoutes(
+		destinations: CreateTripCity[],
+	): Promise<PredefinedRoute[]> {
+		try {
+			const authHeader = await authService.getAuthHeader()
+			if (!authHeader) throw new Error('No auth token found')
+
+			const response: ApiResponse<PredefinedRoute[]> =
+				await httpClient.post(
+					ENDPOINTS.PREDEFINED_ROUTES,
+					{ destinations },
+					authHeader,
+					5 * 1000,
+				)
+
+			return response.data ?? []
+		} catch (error) {
+			Logger.error('Match predefined routes error:', error)
 			return []
 		}
 	}

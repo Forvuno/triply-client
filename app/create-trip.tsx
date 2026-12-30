@@ -25,8 +25,15 @@ import CriteriaModal from '../components/CriteriaModal';
 import DestinationSearch from '../components/create-trip/DestinationSearch';
 import CreateTripPlanOverview from '../components/create-trip/PlanOverview';
 import PopularCities from '../components/create-trip/PopularCity';
-import { CityWithCriteria, useTripContext } from '../contexts/TripContext';
+import PredefinedRouteModal from '../components/create-trip/PredefinedRouteModal';
+import {
+	CityWithCriteria,
+	toDestination,
+	useTripContext,
+} from '../contexts/TripContext';
 import { City } from '../services/city/types';
+import { tripService } from '../services/trip/service';
+import { PredefinedRoute } from '../services/trip/types';
 
 const MAX_TRIP_CITIES = 5
 
@@ -75,11 +82,15 @@ export default function CreateTripScreen() {
 	const [hasSearched, setHasSearched] = useState(false)
 	const [showDatePicker, setShowDatePicker] = useState(false)
 	const [isFinalizing, setIsFinalizing] = useState(false)
+	// Ready-made routes still to be asked about, one city at a time
+	const [routeOffers, setRouteOffers] = useState<PredefinedRoute[]>([])
+	const acceptedRoutes = useRef<PredefinedRoute[]>([])
 	const router = useRouter()
 	const isMounted = useRef(true)
 	const handledSelectedCityId = useRef<number | null>(null)
 
 	useEffect(() => {
+		isMounted.current = true
 		return () => {
 			isMounted.current = false
 		}
@@ -269,12 +280,51 @@ export default function CreateTripScreen() {
 			return
 		}
 
+		setIsFinalizing(true)
+		acceptedRoutes.current = []
+		const offers = await tripService.matchPredefinedRoutes(
+			selectedCities.map(toDestination),
+		)
+		// The user went back while the routes were loading
+		if (!isMounted.current) return
+
+		if (offers.length > 0) {
+			setIsFinalizing(false)
+			setRouteOffers(offers)
+		} else {
+			await startTrip()
+		}
+	}
+
+	const handleRouteAnswer = (accepted: boolean) => {
+		const [route, ...remaining] = routeOffers
+		if (accepted) {
+			acceptedRoutes.current.push(route)
+		}
+		setRouteOffers(remaining)
+		if (remaining.length === 0) {
+			startTrip()
+		}
+	}
+
+	const startTrip = async () => {
 		try {
 			setIsFinalizing(true)
-			const primaryCity = selectedCities[0].city
+			const cities = selectedCities.map(({ city, data }) => ({
+				city,
+				data: {
+					...data,
+					predefinedRouteId: acceptedRoutes.current.find(
+						(route) => route.cityId === city.id,
+					)?.id,
+				},
+			}))
+			setSelectedCities(cities)
+
+			const primaryCity = cities[0].city
 			const storageData = {
 				tripStartDate: formatDateForStorage(tripStartDate),
-				selectedCitiesWithCriteria: selectedCities,
+				selectedCitiesWithCriteria: cities,
 				selectedCityId: primaryCity.id.toString(),
 				selectedCityName: primaryCity.name,
 				selectedCountryId: primaryCity.countryId.toString(),
@@ -333,6 +383,8 @@ export default function CreateTripScreen() {
 				<ScreenHeader title={t.planTrip} onBack={handleBackPress} />
 
 				<ScrollView
+					// The trip must not change while its routes are looked up
+					pointerEvents={isFinalizing ? 'none' : 'auto'}
 					contentContainerStyle={styles.content}
 					showsVerticalScrollIndicator={false}
 					keyboardShouldPersistTaps="handled"
@@ -428,6 +480,18 @@ export default function CreateTripScreen() {
 				initialData={criteriaModal.initialData}
 				onClose={() => setCriteriaModal({ visible: false, city: null })}
 				onSubmit={addCityWithCriteria}
+			/>
+
+			<PredefinedRouteModal
+				route={routeOffers[0]}
+				city={
+					selectedCities.find(
+						({ city }) => city.id === routeOffers[0]?.cityId,
+					)?.city
+				}
+				criterias={recommendationCriterias}
+				onAnswer={handleRouteAnswer}
+				onClose={() => setRouteOffers([])}
 			/>
 		</SafeAreaView>
 	)

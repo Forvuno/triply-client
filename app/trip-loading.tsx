@@ -16,7 +16,7 @@ import {
 	Platform,
 	Text
 } from 'react-native';
-import { useTripContext } from '../contexts/TripContext';
+import { toDestination, useTripContext } from '../contexts/TripContext';
 import { tripService } from '../services/trip/service';
 
 import Constants, { ExecutionEnvironment } from 'expo-constants';
@@ -246,12 +246,7 @@ export default function TripLoadingScreen() {
 				const response = await tripService.createTrip(
 					{
 						startDate: formatDateOnly(tripStartDate),
-						destinations: selectedCities.map((sc) => ({
-							cityId: sc.city.id,
-							budget: sc.data.budget,
-							duration: sc.data.duration,
-							criteriaIds: sc.data.criterias.map((c) => c.id),
-						})),
+						destinations: selectedCities.map(toDestination),
 					},
 					abortControllerRef.current?.signal,
 				)
