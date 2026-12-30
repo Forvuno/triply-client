@@ -7,7 +7,6 @@ import { Criteria } from '@/services/recommendation/types'
 import React, { useCallback, useState } from 'react'
 import {
 	Alert,
-	Modal,
 	Text,
 	TouchableOpacity,
 	View,
@@ -189,163 +188,155 @@ export default function CriteriaModal({
 		return colors[category as keyof typeof colors] || '#666'
 	}
 
-	if (!city) return null
+	if (!visible || !city) return null
 
 	return (
-		<Modal
-			visible={visible}
-			animationType="slide"
-			// shortcut: on iOS a theme change made while this is open shows after it closes; overFullScreen avoids that but loses the white status bar
-			presentationStyle="fullScreen"
-			onRequestClose={handleClose}
-		>
-			<PhotoScreen
-				inModal
-				city={city.name}
-				imageUrl={city.imageUrl}
-				heroHeight={260}
-				title={city.name}
-				subtitle={city.country.name}
-				footer={
-					<View style={styles.actions}>
-						<Button
-							title={t.cancel}
-							variant="secondary"
-							size="large"
-							style={styles.action}
-							onPress={handleClose}
-						/>
-						<Button
-							title={
-								initialData ? t.criteria.save : t.criteria.addCity
-							}
-							size="large"
-							style={styles.action}
-							onPress={handleSubmit}
-						/>
-					</View>
-				}
-			>
-				<View style={styles.content}>
-					<TextField
-						label={t.criteria.budget}
-						hint={t.criteria.budgetHint}
-						value={budget}
-						onChangeText={handleBudgetChange}
-						keyboardType="decimal-pad"
+		<PhotoScreen
+			onModalClose={handleClose}
+			city={city.name}
+			imageUrl={city.imageUrl}
+			heroHeight={260}
+			title={city.name}
+			subtitle={city.country.name}
+			footer={
+				<View style={styles.actions}>
+					<Button
+						title={t.cancel}
+						variant="secondary"
+						size="large"
+						style={styles.action}
+						onPress={handleClose}
 					/>
-					<TextField
-						label={t.criteria.days}
-						hint={t.criteria.daysHint(MAX_DURATION_DAYS)}
-						value={duration}
-						onChangeText={handleDurationChange}
-						keyboardType="number-pad"
+					<Button
+						title={
+							initialData ? t.criteria.save : t.criteria.addCity
+						}
+						size="large"
+						style={styles.action}
+						onPress={handleSubmit}
 					/>
-
-					<View>
-						<Text
-							style={styles.sectionTitle}
-							accessibilityRole="header"
-						>
-							{t.criteria.question}
-						</Text>
-						{recommendationCriterias.length > 0 ? (
-							Object.entries(criteriasByCategory).map(
-								([category, categoryCriterias]) => (
-									<View key={category} style={styles.category}>
-										<View style={styles.categoryHeader}>
-											<View
-												style={[
-													styles.categoryIndicator,
-													{
-														backgroundColor:
-															getCategoryColor(
-																category,
-															),
-													},
-												]}
-											/>
-											<Text style={styles.categoryTitle}>
-												{t.criteria.categories[
-													category
-												] ??
-													category
-														.charAt(0)
-														.toUpperCase() +
-														category
-															.slice(1)
-															.replaceAll(
-																'_',
-																' ',
-															)}
-											</Text>
-										</View>
-										<View style={styles.criteriaGrid}>
-											{categoryCriterias.map((criteria) => {
-												const isSelected =
-													selectedCriterias.some(
-														(r) =>
-															r.id === criteria.id,
-													)
-												return (
-													<TouchableOpacity
-														key={criteria.id}
-														style={[
-															styles.criteriaCard,
-															isSelected &&
-																styles.criteriaCardSelected,
-														]}
-														onPress={() =>
-															handleCriteriaToggle(
-																criteria,
-															)
-														}
-														accessibilityRole="checkbox"
-														accessibilityState={{
-															checked: isSelected,
-														}}
-													>
-														<Text
-															style={
-																styles.criteriaIcon
-															}
-														>
-															{criteria.icon}
-														</Text>
-														<Text
-															style={[
-																styles.criteriaName,
-																isSelected &&
-																	styles.criteriaNameSelected,
-															]}
-														>
-															{criteria.name}
-														</Text>
-														<Text
-															style={[
-																styles.criteriaDescription,
-																isSelected &&
-																	styles.criteriaDescriptionSelected,
-															]}
-														>
-															{criteria.description}
-														</Text>
-													</TouchableOpacity>
-												)
-											})}
-										</View>
-									</View>
-								),
-							)
-						) : (
-							<Text style={styles.secondaryText}>
-								{t.criteria.loading}
-							</Text>
-						)}
-					</View>
 				</View>
-			</PhotoScreen>
-		</Modal>
+			}
+		>
+			<View style={styles.content}>
+				<TextField
+					label={t.criteria.budget}
+					hint={t.criteria.budgetHint}
+					value={budget}
+					onChangeText={handleBudgetChange}
+					keyboardType="decimal-pad"
+				/>
+				<TextField
+					label={t.criteria.days}
+					hint={t.criteria.daysHint(MAX_DURATION_DAYS)}
+					value={duration}
+					onChangeText={handleDurationChange}
+					keyboardType="number-pad"
+				/>
+
+				<View>
+					<Text
+						style={styles.sectionTitle}
+						accessibilityRole="header"
+					>
+						{t.criteria.question}
+					</Text>
+					{recommendationCriterias.length > 0 ? (
+						Object.entries(criteriasByCategory).map(
+							([category, categoryCriterias]) => (
+								<View key={category} style={styles.category}>
+									<View style={styles.categoryHeader}>
+										<View
+											style={[
+												styles.categoryIndicator,
+												{
+													backgroundColor:
+														getCategoryColor(
+															category,
+														),
+												},
+											]}
+										/>
+										<Text style={styles.categoryTitle}>
+											{t.criteria.categories[
+												category
+											] ??
+												category
+													.charAt(0)
+													.toUpperCase() +
+													category
+														.slice(1)
+														.replaceAll(
+															'_',
+															' ',
+														)}
+										</Text>
+									</View>
+									<View style={styles.criteriaGrid}>
+										{categoryCriterias.map((criteria) => {
+											const isSelected =
+												selectedCriterias.some(
+													(r) =>
+														r.id === criteria.id,
+												)
+											return (
+												<TouchableOpacity
+													key={criteria.id}
+													style={[
+														styles.criteriaCard,
+														isSelected &&
+															styles.criteriaCardSelected,
+													]}
+													onPress={() =>
+														handleCriteriaToggle(
+															criteria,
+														)
+													}
+													accessibilityRole="checkbox"
+													accessibilityState={{
+														checked: isSelected,
+													}}
+												>
+													<Text
+														style={
+															styles.criteriaIcon
+														}
+													>
+														{criteria.icon}
+													</Text>
+													<Text
+														style={[
+															styles.criteriaName,
+															isSelected &&
+																styles.criteriaNameSelected,
+														]}
+													>
+														{criteria.name}
+													</Text>
+													<Text
+														style={[
+															styles.criteriaDescription,
+															isSelected &&
+																styles.criteriaDescriptionSelected,
+														]}
+													>
+														{criteria.description}
+													</Text>
+												</TouchableOpacity>
+											)
+										})}
+									</View>
+								</View>
+							),
+						)
+					) : (
+						<Text style={styles.secondaryText}>
+							{t.criteria.loading}
+						</Text>
+					)}
+				</View>
+			</View>
+		</PhotoScreen>
 	)
 }
 

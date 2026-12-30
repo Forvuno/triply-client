@@ -9,6 +9,7 @@ import { Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import React, { ReactNode, useState } from 'react'
 import {
+	Modal,
 	Platform,
 	Pressable,
 	ScrollView,
@@ -34,8 +35,8 @@ interface PhotoScreenProps {
 	action?: ReactNode
 	// Stays below the scrolling content
 	footer?: ReactNode
-	// A Modal has its own status bar and is not kept below it by the root layout
-	inModal?: boolean
+	// Opens the screen as a modal, and is called to close it
+	onModalClose?: () => void
 	children?: ReactNode
 }
 
@@ -55,7 +56,7 @@ export default function PhotoScreen({
 	onBack,
 	action,
 	footer,
-	inModal = false,
+	onModalClose,
 	children,
 }: PhotoScreenProps) {
 	const palette = usePalette()
@@ -63,15 +64,19 @@ export default function PhotoScreen({
 	const t = useStrings()
 	const insets = useSafeAreaInsets()
 	const screenInset = useTopInset()
+	const inModal = !!onModalClose
+	// A Modal is not kept below the status bar by the root layout
 	const topInset = inModal ? insets.top : screenInset
+	// On iOS a Modal keeps the status bar it opened over if the style is set before it is shown
+	const [modalReady, setModalReady] = useState(Platform.OS !== 'ios')
 	const [heroPassed, setHeroPassed] = useState(false)
 	const statusBarStyle = heroPassed ? 'auto' : 'light'
 
-	return (
+	const screen = (
 		<View style={styles.container}>
 			{topInset > 0 &&
 				(inModal ? (
-					<StatusBar style={statusBarStyle} />
+					modalReady && <StatusBar style={statusBarStyle} />
 				) : (
 					<Stack.Screen options={{ statusBarStyle }} />
 				))}
@@ -156,6 +161,21 @@ export default function PhotoScreen({
 				</View>
 			)}
 		</View>
+	)
+
+	if (!inModal) return screen
+
+	return (
+		<Modal
+			visible
+			animationType="slide"
+			// shortcut: on iOS a theme change made while this is open shows after it closes; overFullScreen avoids that but loses the white status bar
+			presentationStyle="fullScreen"
+			onRequestClose={onModalClose}
+			onShow={() => setModalReady(true)}
+		>
+			{screen}
+		</Modal>
 	)
 }
 
