@@ -1,7 +1,7 @@
-# Triply App - Design System Documentation
+# Tripvuno App - Design System Documentation
 
 ## Overview
-This document outlines the modern, user-friendly design system implemented for the Triply travel planning app. The design focuses on creating an engaging, intuitive experience that encourages users to explore and plan their adventures.
+This document outlines the modern, user-friendly design system implemented for the Tripvuno travel planning app. The design focuses on creating an engaging, intuitive experience that encourages users to explore and plan their adventures.
 
 ## Design Principles
 

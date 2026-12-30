@@ -5,5 +5,5 @@ export const getStoreUrl = (platform: string = Platform.OS) => {
 		return 'https://play.google.com/store/apps/details?id=com.bekarasu.triply'
 	}
 
-	return 'https://apps.apple.com/us/search?term=Triply'
+	return 'https://apps.apple.com/app/id6854032122'
 }

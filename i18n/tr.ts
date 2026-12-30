@@ -32,7 +32,7 @@ export const tr: Strings = {
 		sampleCities: ['Roma', 'Floransa', 'Venedik'],
 		planTitle: 'Her gün için bir plan',
 		planText:
-			'Bütçenizi ve neler yapmayı sevdiğinizi belirtin. Triply gezilecek yerleri ve yemek yerlerini önersin.',
+			'Bütçenizi ve neler yapmayı sevdiğinizi belirtin. Tripvuno gezilecek yerleri ve yemek yerlerini önersin.',
 		samplePlaces: [
 			{
 				name: 'Kolezyum',
@@ -224,7 +224,7 @@ export const tr: Strings = {
 		unavailable: 'Bu seyahat gösterilemiyor',
 		unavailableText:
 			'Seyahatlerim sayfasından yeniden açın ya da yeni bir tane planlayın.',
-		like: 'Triply’yi beğendiniz mi?',
+		like: 'Tripvuno’yu beğendiniz mi?',
 		likeText: 'Uygulamayı ve seyahat önerinizi beğendiniz mi?',
 		yes: 'Evet',
 		no: 'Hayır',

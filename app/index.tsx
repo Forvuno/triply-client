@@ -45,7 +45,7 @@ export default function Index() {
 	if (isLoading) {
 		return (
 			<SafeAreaView style={styles.container}>
-				<Text style={styles.wordmark}>Triply</Text>
+				<Text style={styles.wordmark}>Tripvuno</Text>
 				<ActivityIndicator
 					color={ON_COLOR}
 					accessibilityLabel={t.loading}

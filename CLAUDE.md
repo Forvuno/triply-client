@@ -66,7 +66,7 @@ The app is in English and Turkish. It starts in the phone's language; the choice
 `@forvuno/sdk` (source and README in the `forvuno/forvuno-sdk` repo) is installed from the packed file in `vendor/`. It needs Expo 58 or later. To update it, `npm pack` a new version there into `vendor/` and `npm install` that file.
 - Dev tools bubble (console logs, network inspector): mounted in `app/_layout.tsx`, on only when `devTools/flag.ts` allows it. `devTools/install.ts` must stay the first import there.
 - `ForvunoProvider` passes the app's primary colour to the SDK's screens.
-- `@forvuno/sdk/subscriptions` is not used: Triply sells nothing.
+- `@forvuno/sdk/subscriptions` is not used: Tripvuno sells nothing.
 
 ### Environment Configuration
 Environment variables are loaded via `dotenv-cli` from `.env.development`, `.env.staging`, or `.env.production`. All vars must be prefixed with `EXPO_PUBLIC_`. `utils/env-config.ts` validates required vars on import and provides typed accessors.

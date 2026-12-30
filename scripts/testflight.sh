@@ -11,10 +11,10 @@ out=$(mktemp -d)
 case "${1-}" in
   '') # in this folder the archive shows up in Xcode's Organizer
     destination=upload
-    archive="$HOME/Library/Developer/Xcode/Archives/$(date +%F)/Triply-$(date +%H%M%S).xcarchive" ;;
+    archive="$HOME/Library/Developer/Xcode/Archives/$(date +%F)/Tripvuno-$(date +%H%M%S).xcarchive" ;;
   --no-upload)
     destination=export
-    archive="$out/Triply.xcarchive" ;;
+    archive="$out/Tripvuno.xcarchive" ;;
   *) echo "Unknown option: $1. Only --no-upload is supported." >&2; exit 1 ;;
 esac
 
@@ -30,7 +30,7 @@ echo "==> Generating ios/ from app.json"
 expo prebuild --platform ios
 
 echo "==> Archiving a Release build (takes several minutes), log: $out/archive.log"
-if ! xcodebuild -workspace ios/Triply.xcworkspace -scheme Triply -configuration Release \
+if ! xcodebuild -workspace ios/Tripvuno.xcworkspace -scheme Tripvuno -configuration Release \
   -destination generic/platform=iOS -archivePath "$archive" -allowProvisioningUpdates \
   archive > "$out/archive.log" 2>&1; then
   grep -E 'error:' "$out/archive.log" >&2 || tail -30 "$out/archive.log" >&2
@@ -38,7 +38,7 @@ if ! xcodebuild -workspace ios/Triply.xcworkspace -scheme Triply -configuration 
 fi
 
 for url in $urls; do
-  if ! grep -aqF "$url" "$archive/Products/Applications/Triply.app/main.jsbundle"; then
+  if ! grep -aqF "$url" "$archive/Products/Applications/Tripvuno.app/main.jsbundle"; then
     echo "The app was built without $url, so it was not uploaded." >&2
     exit 1
   fi
@@ -55,5 +55,5 @@ xcodebuild -exportArchive -archivePath "$archive" -exportOptionsPlist "$options"
 if [ "$destination" = upload ]; then
   echo "Uploaded. Apple processes the build for 5 to 15 minutes, then it shows up in App Store Connect > TestFlight."
 else
-  echo "Not uploaded. Signed app: $out/Triply.ipa"
+  echo "Not uploaded. Signed app: $out/Tripvuno.ipa"
 fi

@@ -31,7 +31,7 @@ export const en = {
 		sampleCities: ['Rome', 'Florence', 'Venice'],
 		planTitle: 'Get a plan for each day',
 		planText:
-			'Set a budget and what you like doing. Triply suggests what to see and where to eat.',
+			'Set a budget and what you like doing. Tripvuno suggests what to see and where to eat.',
 		samplePlaces: [
 			{
 				name: 'Colosseum',
@@ -221,7 +221,7 @@ export const en = {
 		loadFailed: 'Failed to load trip details. Please try again.',
 		unavailable: "This trip can't be shown",
 		unavailableText: 'Open it again from My trips, or plan a new one.',
-		like: 'Did you like Triply?',
+		like: 'Did you like Tripvuno?',
 		likeText: 'Did you like the app and your trip suggestion?',
 		yes: 'Yes',
 		no: 'No',

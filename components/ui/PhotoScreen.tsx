@@ -122,7 +122,7 @@ export default function PhotoScreen({
 							</TouchableOpacity>
 						) : (
 							!inModal && (
-								<Text style={styles.wordmark}>Triply</Text>
+								<Text style={styles.wordmark}>Tripvuno</Text>
 							)
 						)}
 						{action}

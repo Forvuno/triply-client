@@ -1,16 +1,16 @@
-# Triply
+# Tripvuno
 
 Your personal travel companion that makes trip planning effortless and exciting.
 
-## ✨ What is Triply?
+## ✨ What is Tripvuno?
 
-Triply is a mobile travel app designed to transform how you plan and experience your journeys. Whether you're dreaming of a weekend getaway or planning an epic adventure, Triply helps you discover, organize, and enjoy every moment of your travels.
+Tripvuno is a mobile travel app designed to transform how you plan and experience your journeys. Whether you're dreaming of a weekend getaway or planning an epic adventure, Tripvuno helps you discover, organize, and enjoy every moment of your travels.
 
-## 🌟 What Can You Do with Triply?
+## 🌟 What Can You Do with Tripvuno?
 
 ### 🗺️ **Plan Your Perfect Trip**
 
-Create detailed itineraries for your travels. Add destinations, set dates, and organize your entire journey in one place. From quick city breaks to multi-country adventures, Triply keeps everything organized.
+Create detailed itineraries for your travels. Add destinations, set dates, and organize your entire journey in one place. From quick city breaks to multi-country adventures, Tripvuno keeps everything organized.
 
 ### 🏙️ **Discover Amazing Destinations**
 
@@ -87,7 +87,7 @@ npm run start
 - **Business Travelers** - Managing travel itineraries efficiently
 - **Family Vacationers** - Planning memorable family trips with everyone in mind
 
-## 🌍 Why Choose Triply?
+## 🌍 Why Choose Tripvuno?
 
 **Simple & Intuitive**: Easy-to-use interface that makes trip planning enjoyable, not overwhelming.
 
