@@ -20,6 +20,13 @@ npm run build -- --env staging --platform ios           # iOS staging build
 npm run build:android:bundle                             # Android bundle build
 ```
 
+### TestFlight (local Xcode, no EAS)
+```bash
+npm run ios:testflight                   # Release build with .env.production, uploaded to TestFlight
+npm run ios:testflight -- --no-upload    # Same build, stops at a signed .ipa
+```
+It builds the files in this folder as they are, uncommitted changes included.
+
 ### Code Quality
 ```bash
 npm run lint             # ESLint via Expo lint

@@ -16,6 +16,7 @@
     "ios:dev": "dotenv -e .env.development -- expo start --ios --port 8082",
     "ios:staging": "dotenv -e .env.staging -- expo start --ios --port 8082",
     "ios:prod": "dotenv -e .env.production -- expo start --ios --port 8082",
+    "ios:testflight": "dotenv -e .env.production -- sh ./scripts/testflight.sh",
     "web": "expo start --web",
     "lint": "expo lint",
     "test": "jest",
