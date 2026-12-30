@@ -14,7 +14,7 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.bekarasu.triply",
+      "bundleIdentifier": "com.forvuno.tripvuno",
       "appleTeamId": "7NCH5FSTYT",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
@@ -22,7 +22,7 @@
       }
     },
     "android": {
-      "package": "com.bekarasu.triply",
+      "package": "com.forvuno.tripvuno",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
