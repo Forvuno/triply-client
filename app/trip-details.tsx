@@ -1,3 +1,4 @@
+import ChooseStopModal from '@/components/trip/ChooseStopModal'
 import { DayCard } from '@/components/trip/DayCard'
 import { TripMap } from '@/components/trip/TripMap'
 import Button from '@/components/ui/Button'
@@ -5,10 +6,10 @@ import CityPhoto from '@/components/ui/CityPhoto'
 import PhotoScreen, { SCREEN_PADDING } from '@/components/ui/PhotoScreen'
 import { useTripContext } from '@/contexts/TripContext'
 import { themedStyles, usePalette } from '@/hooks/usePalette'
-import { getStrings, useLanguage, useStrings } from '@/i18n'
+import { getErrorText, getStrings, useLanguage, useStrings } from '@/i18n'
 import { Logger } from '@/services/logger'
 import { tripService } from '@/services/trip/service'
-import { TripDetails } from '@/services/trip/types'
+import { FoodPlace, Place, StopType, TripDetails } from '@/services/trip/types'
 import { formatDateRange, parseDateOnly } from '@/utils/date'
 import { getStoreUrl } from '@/utils/store-links'
 import * as Linking from 'expo-linking'
@@ -43,11 +44,20 @@ export default function TripDetailsScreen() {
 		tripId?: string
 		from?: any
 	}>()
-	const { tripDetails: contextTripDetails, clearTripData } =
-		useTripContext()
+	const {
+		tripDetails: contextTripDetails,
+		setTripDetails: setContextTripDetails,
+		clearTripData,
+	} = useTripContext()
 	const [tripDetails, setTripDetails] = useState<TripDetails | null>(null)
 	const [selectedCityIndex, setSelectedCityIndex] = useState(0)
 	const [isLoading, setIsLoading] = useState(true)
+	// With a type, a stop is added to the day of `stop`; without one, `stop` is replaced
+	const [choosing, setChoosing] = useState<{
+		stop: Place | FoodPlace
+		addType?: StopType
+	}>()
+	const [removingId, setRemovingId] = useState<string>()
 	const hasShownStorePromptRef = React.useRef(false)
 	const isNavigatingAwayRef = React.useRef(false)
 
@@ -195,6 +205,27 @@ export default function TripDetailsScreen() {
 		return () => clearTimeout(promptTimer)
 	}, [from, isLoading, tripDetails])
 
+	const handleChanged = (updated: TripDetails) => {
+		// The trip was cleared while the change was being saved
+		if (isNavigatingAwayRef.current) return
+
+		setTripDetails(updated)
+		// Otherwise a trip that was just created would load its old stops again
+		if (contextTripDetails) setContextTripDetails(updated)
+		setChoosing(undefined)
+	}
+
+	const removeStop = async (tripToChange: string, stopId: string) => {
+		setRemovingId(stopId)
+		try {
+			handleChanged(await tripService.removeStop(tripToChange, stopId))
+		} catch (error: any) {
+			Alert.alert(t.error, getErrorText(error, t.trip.removeFailed))
+		} finally {
+			setRemovingId(undefined)
+		}
+	}
+
 	if (isLoading) {
 		return (
 			<View style={styles.container}>
@@ -227,6 +258,17 @@ export default function TripDetailsScreen() {
 
 	const { cities } = tripDetails
 	const { cityName, imageUrl, days } = selectedCity
+
+	const confirmRemove = ({ id, name }: Place | FoodPlace) => {
+		Alert.alert(t.trip.removeStop(name), t.trip.removeText, [
+			{ text: t.cancel, style: 'cancel' },
+			{
+				text: t.trip.remove,
+				style: 'destructive',
+				onPress: () => id && removeStop(tripDetails.id, id),
+			},
+		])
+	}
 
 	return (
 		<PhotoScreen
@@ -286,10 +328,35 @@ export default function TripDetailsScreen() {
 				<DayCard
 					key={`${selectedCityIndex}-${day.day}`}
 					dayItinerary={day}
+					editing={{
+						onReplace: (stop) => setChoosing({ stop }),
+						onRemove: confirmRemove,
+						onAdd: (addType, stop) =>
+							setChoosing({ stop, addType }),
+						removingId,
+					}}
 					dayDate={parseDateOnly(day.date)}
 					isFirst={index === 0}
 				/>
 			))}
+			{choosing?.stop.id && (
+				<ChooseStopModal
+					tripId={tripDetails.id}
+					stopId={choosing.stop.id}
+					addType={choosing.addType}
+					title={
+						choosing.addType === 'place'
+							? t.trip.addPlace
+							: choosing.addType === 'food'
+								? t.trip.addRestaurant
+								: choosing.stop.name
+					}
+					city={cityName}
+					imageUrl={imageUrl}
+					onChanged={handleChanged}
+					onClose={() => setChoosing(undefined)}
+				/>
+			)}
 		</PhotoScreen>
 	)
 }

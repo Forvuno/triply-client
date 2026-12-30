@@ -8,6 +8,8 @@ import {
 	CreateTripRequest,
 	MyTrip,
 	PredefinedRoute,
+	StopAlternative,
+	StopType,
 	TripDetails,
 	TripOverview,
 } from './types'
@@ -18,6 +20,7 @@ const ENDPOINTS = {
 	PREDEFINED_ROUTES: `${API_CONFIG.SERVICE_BASE_URL.TRAVEL}/trips/predefined-routes/match`,
 	TRIPS_OVERVIEW: `${API_CONFIG.SERVICE_BASE_URL.TRAVEL}/trips/upcoming`,
 	TRIP_DETAILS: `${API_CONFIG.SERVICE_BASE_URL.TRAVEL}/trips/:tripId`,
+	STOP: `${API_CONFIG.SERVICE_BASE_URL.TRAVEL}/trips/:tripId/stops/:stopId`,
 	MY_TRIPS: `${API_CONFIG.SERVICE_BASE_URL.TRAVEL}/trips`,
 	TRANSLATIONS: `${API_CONFIG.SERVICE_BASE_URL.TRAVEL}/trips/translations`,
 }
@@ -153,6 +156,111 @@ class TripService {
 			return response.data
 		} catch (error) {
 			Logger.error('Get trip details error:', error)
+			throw error
+		}
+	}
+
+	// Places near the route of the stop's day
+	async searchStopAlternatives(
+		tripId: string,
+		stopId: string,
+		query: string,
+	): Promise<StopAlternative[]> {
+		try {
+			const authHeader = await authService.getAuthHeader()
+			if (!authHeader) throw new Error('No auth token found')
+
+			const url = ENDPOINTS.STOP.replace(':tripId', tripId).replace(
+				':stopId',
+				stopId,
+			)
+			const response: ApiResponse<StopAlternative[]> =
+				await httpClient.get(
+					`${url}/alternatives?q=${encodeURIComponent(query)}`,
+					authHeader,
+				)
+
+			return response.data
+		} catch (error) {
+			Logger.error('Search stop alternatives error:', error)
+			throw error
+		}
+	}
+
+	// Without a place ID the server picks a random place near the route
+	async replaceStop(
+		tripId: string,
+		stopId: string,
+		placeId?: string,
+	): Promise<TripDetails> {
+		try {
+			const authHeader = await authService.getAuthHeader()
+			if (!authHeader) throw new Error('No auth token found')
+
+			const url = ENDPOINTS.STOP.replace(':tripId', tripId).replace(
+				':stopId',
+				stopId,
+			)
+			const response: ApiResponse<TripDetails> = await httpClient.post(
+				`${url}/replacement`,
+				{ placeId },
+				authHeader,
+				60 * 1000,
+			)
+
+			return response.data
+		} catch (error) {
+			Logger.error('Replace stop error:', error)
+			throw error
+		}
+	}
+
+	// Adds a stop to the day of `stopId`, chosen like in replaceStop
+	async addStop(
+		tripId: string,
+		stopId: string,
+		type: StopType,
+		placeId?: string,
+	): Promise<TripDetails> {
+		try {
+			const authHeader = await authService.getAuthHeader()
+			if (!authHeader) throw new Error('No auth token found')
+
+			const url = ENDPOINTS.STOP.replace(':tripId', tripId).replace(
+				':stopId',
+				stopId,
+			)
+			const response: ApiResponse<TripDetails> = await httpClient.post(
+				`${url}/additions`,
+				{ type, placeId },
+				authHeader,
+				60 * 1000,
+			)
+
+			return response.data
+		} catch (error) {
+			Logger.error('Add stop error:', error)
+			throw error
+		}
+	}
+
+	async removeStop(tripId: string, stopId: string): Promise<TripDetails> {
+		try {
+			const authHeader = await authService.getAuthHeader()
+			if (!authHeader) throw new Error('No auth token found')
+
+			const url = ENDPOINTS.STOP.replace(':tripId', tripId).replace(
+				':stopId',
+				stopId,
+			)
+			const response: ApiResponse<TripDetails> = await httpClient.delete(
+				url,
+				authHeader,
+			)
+
+			return response.data
+		} catch (error) {
+			Logger.error('Remove stop error:', error)
 			throw error
 		}
 	}

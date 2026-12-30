@@ -239,8 +239,30 @@ export const en = {
 		stop: (day: number, stop: number) => `Day ${day}, stop ${stop}`,
 		noMap: 'None of these places are on the map yet',
 		mapFailed: "The map couldn't be loaded",
+		replace: 'Replace',
+		replaceStop: (name: string) => `Replace ${name}`,
+		remove: 'Remove',
+		removeStop: (name: string) => `Remove ${name}`,
+		removeText: 'This stop will be taken out of the day.',
+		removeFailed: "The stop couldn't be removed. Please try again.",
+		addPlace: 'Add a place',
+		addRestaurant: 'Add a restaurant',
 		// English shows the server's own phrases
 		weather: {} as Record<string, string>,
+	},
+
+	chooseStop: {
+		title: 'Choose another place',
+		addTitle: 'Choose what to add',
+		text: "Only places within 1 km of this day's other stops are offered, so your route stays the same.",
+		random: 'Pick one for me',
+		or: 'Or choose it yourself',
+		search: 'Search for a place',
+		none: (query: string) =>
+			`No places found for "${query}" near this day's route. Try the full name.`,
+		searchFailed: 'The search failed. Please try again.',
+		failed: "The stop couldn't be replaced. Please try again.",
+		addFailed: "The stop couldn't be added. Please try again.",
 	},
 
 	serverErrors: {} as Record<string, string>,

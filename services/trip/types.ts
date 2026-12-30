@@ -29,6 +29,8 @@ export interface CreateTripResponse {
 
 // Trip Details Response Types
 export interface Place {
+	// The stop's ID, kept when its place is replaced. Older servers don't send it
+	id?: string
 	name: string
 	description: string
 	priorityLevel?: number
@@ -46,9 +48,18 @@ export interface Place {
 }
 
 export interface FoodPlace {
+	id?: string
 	name: string
 	description: string
 	visitDurationMinutes?: number | null
+}
+
+export type StopType = 'place' | 'food'
+
+export interface StopAlternative {
+	id: string
+	name: string
+	address: string
 }
 
 export interface Weather {

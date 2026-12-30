@@ -241,6 +241,14 @@ export const tr: Strings = {
 		stop: (day, stop) => `${day}. gün, ${stop}. durak`,
 		noMap: 'Bu yerler henüz haritada yok',
 		mapFailed: 'Harita yüklenemedi',
+		replace: 'Değiştir',
+		replaceStop: (name) => `Değiştir: ${name}`,
+		remove: 'Kaldır',
+		removeStop: (name) => `Kaldır: ${name}`,
+		removeText: 'Bu durak günün planından çıkarılacak.',
+		removeFailed: 'Durak kaldırılamadı. Lütfen tekrar deneyin.',
+		addPlace: 'Yer ekle',
+		addRestaurant: 'Restoran ekle',
 		weather: {
 			'Clear sky': 'Açık',
 			'Mainly clear': 'Çoğunlukla açık',
@@ -274,6 +282,20 @@ export const tr: Strings = {
 		},
 	},
 
+	chooseStop: {
+		title: 'Başka bir yer seçin',
+		addTitle: 'Eklenecek yeri seçin',
+		text: 'Rotanız bozulmasın diye yalnızca o günün duraklarına en fazla 1 km uzaklıktaki yerler önerilir.',
+		random: 'Benim için seç',
+		or: 'Ya da kendiniz seçin',
+		search: 'Yer arayın',
+		none: (query) =>
+			`Bu günün rotasına yakın “${query}” bulunamadı. Tam adını yazmayı deneyin.`,
+		searchFailed: 'Arama yapılamadı. Lütfen tekrar deneyin.',
+		failed: 'Durak değiştirilemedi. Lütfen tekrar deneyin.',
+		addFailed: 'Durak eklenemedi. Lütfen tekrar deneyin.',
+	},
+
 	serverErrors: {
 		INVALID_CREDENTIALS_ERROR: 'E-posta ya da şifre hatalı.',
 		USER_NOT_ACTIVE: 'Hesabınız etkin değil.',
@@ -284,5 +306,10 @@ export const tr: Strings = {
 		INVALID_OTP_TOKEN: 'Kod geçersiz ya da süresi dolmuş.',
 		INVALID_CITY: 'Seçilen şehirlerden bazıları geçersiz.',
 		TRIP_NOT_FOUND: 'Seyahat bulunamadı.',
+		NO_PLACE_NEAR_ROUTE:
+			'Bu günün rotasına yakın başka bir yer bulunamadı.',
+		STOP_ALREADY_PLANNED: 'Bu yer zaten günün planında var.',
+		LAST_PLACE_OF_DAY:
+			'Günde en az bir gezilecek yer kalmalı. Bunun yerine durağı değiştirebilirsiniz.',
 	},
 }

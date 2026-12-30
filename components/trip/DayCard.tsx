@@ -2,14 +2,23 @@ import IconText from '@/components/ui/IconText'
 import { getDayColor } from '@/constants/Colors'
 import { themedStyles, usePalette } from '@/hooks/usePalette'
 import { getLocale, useStrings } from '@/i18n'
-import { DayItinerary } from '@/services/trip/types'
+import { DayItinerary, FoodPlace, Place, StopType } from '@/services/trip/types'
 import { formatRouteDistance, formatRouteDuration } from '@/utils/route'
 import { Ionicons } from '@expo/vector-icons'
 import React, { useState } from 'react'
-import { Text, TouchableOpacity, View } from 'react-native'
+import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native'
 
 interface DayCardProps {
 	dayItinerary: DayItinerary
+	// Left out, the day can't be changed
+	editing?: {
+		onReplace: (stop: Place | FoodPlace) => void
+		onRemove: (stop: Place | FoodPlace) => void
+		// `sibling` is a stop of the same day, which tells the server where to add
+		onAdd: (type: StopType, sibling: Place | FoodPlace) => void
+		// The stop that is being removed; nothing else can be changed meanwhile
+		removingId?: string
+	}
 	dayDate: Date
 	isFirst?: boolean
 }
@@ -42,28 +51,68 @@ function getWeatherIcon(
 	return 'partly-sunny-outline'
 }
 
+interface StopActionProps {
+	icon: React.ComponentProps<typeof IconText>['icon']
+	title: string
+	accessibilityLabel?: string
+	onPress: () => void
+	disabled: boolean
+}
+
+function StopAction({
+	icon,
+	title,
+	accessibilityLabel = title,
+	onPress,
+	disabled,
+}: StopActionProps) {
+	const palette = usePalette()
+	const styles = useStyles()
+	return (
+		<TouchableOpacity
+			style={[styles.action, disabled && styles.actionDisabled]}
+			onPress={onPress}
+			disabled={disabled}
+			accessibilityRole="button"
+			accessibilityLabel={accessibilityLabel}
+		>
+			<IconText
+				icon={icon}
+				color={palette.primary}
+				style={styles.actionText}
+			>
+				{title}
+			</IconText>
+		</TouchableOpacity>
+	)
+}
+
 interface StopProps {
 	number: number
 	color: string
-	name: string
-	description: string
 	details: {
 		icon: React.ComponentProps<typeof IconText>['icon']
 		text: string | null | undefined | false
 	}[]
 	isLast: boolean
+	stop: Place | FoodPlace
+	editing?: DayCardProps['editing']
+	canRemove: boolean
 }
 
 function Stop({
 	number,
 	color,
-	name,
-	description,
 	details,
 	isLast,
+	stop,
+	editing,
+	canRemove,
 }: StopProps) {
 	const palette = usePalette()
 	const styles = useStyles()
+	const t = useStrings()
+	const { id, name, description } = stop
 	return (
 		<View style={styles.stop}>
 			<View style={styles.stopRail}>
@@ -92,6 +141,34 @@ function Stop({
 							</IconText>
 						),
 				)}
+				{editing &&
+					id &&
+					(editing.removingId === id ? (
+						<ActivityIndicator
+							style={styles.removing}
+							color={palette.primary}
+							accessibilityLabel={t.loading}
+						/>
+					) : (
+						<View style={styles.actions}>
+							<StopAction
+								icon="swap-horizontal-outline"
+								title={t.trip.replace}
+								accessibilityLabel={t.trip.replaceStop(name)}
+								onPress={() => editing.onReplace(stop)}
+								disabled={!!editing.removingId}
+							/>
+							{canRemove && (
+								<StopAction
+									icon="trash-outline"
+									title={t.trip.remove}
+									accessibilityLabel={t.trip.removeStop(name)}
+									onPress={() => editing.onRemove(stop)}
+									disabled={!!editing.removingId}
+								/>
+							)}
+						</View>
+					))}
 			</View>
 		</View>
 	)
@@ -99,6 +176,7 @@ function Stop({
 
 export function DayCard({
 	dayItinerary,
+	editing,
 	dayDate,
 	isFirst = false,
 }: DayCardProps) {
@@ -109,6 +187,18 @@ export function DayCard({
 	const { day, places, foodPlaces, timeSummary, route, weather } =
 		dayItinerary
 	const color = getDayColor(day)
+	// Older servers don't send IDs
+	const sibling = [...places, ...foodPlaces].find(({ id }) => id)
+	const renderAdd = (type: StopType, title: string) =>
+		editing &&
+		sibling && (
+			<StopAction
+				icon="add-circle-outline"
+				title={title}
+				onPress={() => editing.onAdd(type, sibling)}
+				disabled={!!editing.removingId}
+			/>
+		)
 
 	return (
 		<View style={styles.container}>
@@ -188,7 +278,7 @@ export function DayCard({
 				/>
 			</TouchableOpacity>
 
-			{expanded && places.length > 0 && (
+			{expanded && (places.length > 0 || (editing && sibling)) && (
 				<View style={styles.section}>
 					<View style={styles.sectionHeader}>
 						<Ionicons name="location" size={20} color={color} />
@@ -202,8 +292,9 @@ export function DayCard({
 							number={index + 1}
 							isLast={index === places.length - 1}
 							color={color}
-							name={place.name}
-							description={place.description}
+							stop={place}
+							editing={editing}
+							canRemove={places.length > 1}
 							details={[
 								{
 									icon: 'walk-outline',
@@ -245,10 +336,11 @@ export function DayCard({
 							]}
 						/>
 					))}
+					{renderAdd('place', t.trip.addPlace)}
 				</View>
 			)}
 
-			{expanded && foodPlaces.length > 0 && (
+			{expanded && (foodPlaces.length > 0 || (editing && sibling)) && (
 				<View style={styles.section}>
 					<View style={styles.sectionHeader}>
 						<Ionicons name="restaurant" size={20} color={color} />
@@ -262,8 +354,9 @@ export function DayCard({
 							number={index + 1}
 							isLast={index === foodPlaces.length - 1}
 							color={color}
-							name={foodPlace.name}
-							description={foodPlace.description}
+							stop={foodPlace}
+							editing={editing}
+							canRemove={places.length > 0}
 							details={[
 								{
 									icon: 'time-outline',
@@ -276,6 +369,7 @@ export function DayCard({
 							]}
 						/>
 					))}
+					{renderAdd('food', t.trip.addRestaurant)}
 				</View>
 			)}
 		</View>
@@ -393,5 +487,25 @@ const useStyles = themedStyles((palette) => ({
 	},
 	stopDetail: {
 		fontWeight: '500',
+	},
+	actions: {
+		flexDirection: 'row',
+		flexWrap: 'wrap',
+		columnGap: 24,
+	},
+	action: {
+		minHeight: 44,
+		alignSelf: 'flex-start',
+		justifyContent: 'center',
+	},
+	actionDisabled: {
+		opacity: 0.5,
+	},
+	actionText: {
+		fontWeight: '700',
+	},
+	removing: {
+		height: 44,
+		alignSelf: 'flex-start',
 	},
 }))
