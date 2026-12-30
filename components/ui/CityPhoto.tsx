@@ -1,11 +1,10 @@
-import { getCityColor } from '@/constants/Colors'
+import { BRAND_DARK } from '@/constants/Colors'
 import { LinearGradient } from 'expo-linear-gradient'
-import React from 'react'
+import React, { useState } from 'react'
 import {
 	Image,
 	StyleProp,
 	StyleSheet,
-	Text,
 	View,
 	ViewStyle,
 } from 'react-native'
@@ -18,36 +17,27 @@ interface CityPhotoProps {
 	children?: React.ReactNode
 }
 
-// The city's own colour stays visible when it has no photo or the photo fails to load.
+// Cities without a photo, or whose photo fails to load, share one drawing.
 export default function CityPhoto({
 	city,
 	imageUrl,
 	style,
 	children,
 }: CityPhotoProps) {
+	const [failedUrl, setFailedUrl] = useState<string | null>()
+	const hasPhoto = imageUrl && imageUrl !== failedUrl
 	return (
-		<View
-			style={[
-				styles.frame,
-				{ backgroundColor: getCityColor(city) },
-				style,
-			]}
-		>
-			{!children && (
-				<Text
-					style={styles.initial}
-					adjustsFontSizeToFit
-					numberOfLines={1}
-					accessible={false}
-				>
-					{city?.charAt(0)}
-				</Text>
-			)}
-			{imageUrl && (
+		<View style={[styles.frame, style]}>
+			{city && (
 				<Image
-					source={{ uri: imageUrl }}
-					style={StyleSheet.absoluteFill}
+					source={
+						hasPhoto
+							? { uri: imageUrl }
+							: require('@/assets/images/city-fallback.png')
+					}
+					style={styles.photo}
 					resizeMode="cover"
+					onError={() => setFailedUrl(imageUrl)}
 				/>
 			)}
 			{children}
@@ -56,19 +46,17 @@ export default function CityPhoto({
 }
 
 interface PhotoLabelProps {
-	imageUrl?: string | null
+	// False on the brand colour, which is dark enough for white text
+	shaded?: boolean
 	style?: StyleProp<ViewStyle>
 	children: React.ReactNode
 }
 
-// Darkens the photo behind white text. Without a photo the city's colour is dark enough.
-export function PhotoLabel({ imageUrl, style, children }: PhotoLabelProps) {
+// Darkens the photo behind white text.
+export function PhotoLabel({ shaded = true, style, children }: PhotoLabelProps) {
 	return (
 		<LinearGradient
-			colors={[
-				'transparent',
-				imageUrl ? 'rgba(0,0,0,0.72)' : 'transparent',
-			]}
+			colors={['transparent', shaded ? 'rgba(0,0,0,0.72)' : 'transparent']}
 			locations={[0, 0.45]}
 			style={style}
 		>
@@ -80,11 +68,11 @@ export function PhotoLabel({ imageUrl, style, children }: PhotoLabelProps) {
 const styles = StyleSheet.create({
 	frame: {
 		overflow: 'hidden',
+		backgroundColor: BRAND_DARK,
 	},
-	initial: {
-		margin: 'auto',
-		fontSize: 30,
-		fontWeight: '800',
-		color: '#fff',
+	photo: {
+		position: 'absolute',
+		width: '100%',
+		height: '100%',
 	},
 })

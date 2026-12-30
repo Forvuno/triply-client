@@ -1,14 +1,15 @@
 import OnboardingPage from '@/components/OnboardingPage'
 import CityPhoto from '@/components/ui/CityPhoto'
+import { SAMPLE_PHOTOS } from '@/constants/SamplePhotos'
 import { themedStyles } from '@/hooks/usePalette'
 import { formatMoney, useStrings } from '@/i18n'
 import React from 'react'
 import { Text, View } from 'react-native'
 
 const SAMPLE_PLANS = [
-	{ days: 3, budget: 900 },
-	{ days: 2, budget: 500 },
-	{ days: 3, budget: 1000 },
+	{ days: 3, budget: 900, imageUrl: SAMPLE_PHOTOS.rome },
+	{ days: 2, budget: 500, imageUrl: SAMPLE_PHOTOS.florence },
+	{ days: 3, budget: 1000, imageUrl: SAMPLE_PHOTOS.paris },
 ]
 
 export default function OnboardingOne() {
@@ -17,7 +18,8 @@ export default function OnboardingOne() {
 	return (
 		<OnboardingPage
 			page={1}
-			city="Lisbon"
+			city="Istanbul"
+			imageUrl={SAMPLE_PHOTOS.istanbul}
 			title={t.onboarding.citiesTitle}
 			description={t.onboarding.citiesText}
 			next="/onboarding-2"
@@ -25,7 +27,11 @@ export default function OnboardingOne() {
 			<View style={styles.cities}>
 				{t.onboarding.sampleCities.map((name, index) => (
 					<View key={name} style={styles.city}>
-						<CityPhoto city={name} style={styles.photo} />
+						<CityPhoto
+							city={name}
+							imageUrl={SAMPLE_PLANS[index].imageUrl}
+							style={styles.photo}
+						/>
 						<View>
 							<Text style={styles.name}>{name}</Text>
 							<Text style={styles.plan}>

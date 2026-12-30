@@ -90,12 +90,12 @@ TypeScript is configured with `@/*` mapping to the project root (via `tsconfig.j
 
 Documented in `.github/copilot/DESIGN_SYSTEM.md`. Key values to use consistently:
 
-**Look:** photo-led. City photos come from the backend (`imageUrl`, S3); without one, use `getCityColor`. Keep icons next to facts and choices.
+**Look:** photo-led. City photos come from the backend (`imageUrl`, S3); `CityPhoto` shows a shared drawing when there is none. Keep icons next to facts and choices.
 
 **Colors:**
 - Light and dark palettes are in `constants/Colors.ts`; the app follows the phone's setting. Write styles with `themedStyles((palette) => ({ ... }))` and read single colours with `usePalette()`, both from `hooks/usePalette.ts`. Never use `Colors.light` in a screen.
 - `palette.backgroundSecondary` is the page, `palette.background` the cards and inputs on it, `palette.text` / `palette.icon` primary and secondary text.
-- `ON_COLOR` (white), `BRAND` and `BRAND_DARK` are the same in both themes: use `ON_COLOR` for text on photos, city colours and the primary button.
+- `ON_COLOR` (white), `BRAND` and `BRAND_DARK` are the same in both themes: use `ON_COLOR` for text on photos and the primary button.
 
 **Spacing:** 8px grid system (4, 8, 12, 16, 20, 24, 32, 40, 48px)
 

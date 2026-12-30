@@ -7,42 +7,38 @@ const Colors = {
 	light: {
 		text: '#1f2937',
 		background: '#fff',
-		backgroundSecondary: '#f8f9fa',
-		tint: '#6366f1',
-		icon: '#6b7280',
+		backgroundSecondary: '#fbf6ec',
+		tint: '#3a7093',
+		icon: '#5f6b78',
 		tabIconDefault: '#6b7280',
-		tabIconSelected: '#6366f1',
-		primary: '#6366f1',
-		primaryLight: '#f0f4ff',
-		secondary: '#e5e7eb',
+		tabIconSelected: '#3a7093',
+		primary: '#3a7093',
+		primaryLight: '#e6eff3',
+		secondary: '#e9e3d6',
 		success: '#10b981',
 		warning: '#f59e0b',
 		error: '#ef4444',
-		border: '#f1f5f9',
+		border: '#f0e9da',
 		shadow: '#000000',
 		placeholder: '#475569',
-		selected: '#007AFF',
-		selectedBackground: '#f0f8ff',
 	},
 	dark: {
 		text: '#f9fafb',
-		background: '#1f2937',
-		backgroundSecondary: '#111827',
-		tint: '#818cf8',
+		background: '#1f3243',
+		backgroundSecondary: '#15232f',
+		tint: '#9fbfca',
 		icon: '#d1d5db',
 		tabIconDefault: '#d1d5db',
-		tabIconSelected: '#818cf8',
-		primary: '#818cf8',
-		primaryLight: '#312e81',
-		secondary: '#374151',
+		tabIconSelected: '#9fbfca',
+		primary: '#9fbfca',
+		primaryLight: '#2c485c',
+		secondary: '#37495a',
 		success: '#34d399',
 		warning: '#fbbf24',
 		error: '#f87171',
-		border: '#374151',
+		border: '#37495a',
 		shadow: '#000000',
 		placeholder: '#cbd5f5',
-		selected: '#60a5fa',
-		selectedBackground: '#1e3a5f',
 	},
 }
 
@@ -66,23 +62,7 @@ export function getDayColor(dayNumber: number): string {
 
 export default Colors
 
-// Dark enough for white text on top.
-const CITY_COLORS = [
-	'#9a3412', // terracotta
-	'#0f766e', // teal
-	'#1e40af', // blue
-	'#9d174d', // plum
-	'#166534', // green
-	'#92400e', // ochre
-	'#4338ca', // indigo
-]
-// The same in both themes: ON_COLOR is for text on photos, city colours and the brand colours.
-export const BRAND = '#6366f1'
-export const BRAND_DARK = '#4338ca'
+// The same in both themes: ON_COLOR is for text on photos and the brand colours.
+export const BRAND = '#3a7093'
+export const BRAND_DARK = '#22384c'
 export const ON_COLOR = '#fff'
-
-export function getCityColor(city?: string): string {
-	if (!city) return BRAND_DARK
-	const sum = [...city].reduce((acc, char) => acc + char.charCodeAt(0), 0)
-	return CITY_COLORS[sum % CITY_COLORS.length]
-}

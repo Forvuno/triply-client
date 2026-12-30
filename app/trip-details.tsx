@@ -274,7 +274,7 @@ export default function TripDetailsScreen() {
 		<PhotoScreen
 			city={cityName}
 			imageUrl={imageUrl}
-			heroHeight={imageUrl ? 360 : 280}
+			heroHeight={360}
 			title={`${cityName}, ${t.days(days.length)}`}
 			subtitle={
 				days.length > 0

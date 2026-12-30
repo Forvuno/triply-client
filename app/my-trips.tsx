@@ -117,10 +117,7 @@ export default function MyTripsScreen() {
 									imageUrl={trip.cities[0]?.imageUrl}
 									style={styles.trip}
 								>
-									<PhotoLabel
-										imageUrl={trip.cities[0]?.imageUrl}
-										style={styles.tripText}
-									>
+									<PhotoLabel style={styles.tripText}>
 										<Text style={styles.cityNames}>
 											{getCityNames(trip)}
 										</Text>

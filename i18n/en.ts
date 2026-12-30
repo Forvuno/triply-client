@@ -28,7 +28,7 @@ export const en = {
 		citiesTitle: 'Pick your cities',
 		citiesText:
 			"Put up to five cities in one trip, in the order you'll visit them.",
-		sampleCities: ['Rome', 'Florence', 'Venice'],
+		sampleCities: ['Rome', 'Florence', 'Paris'],
 		planTitle: 'Get a plan for each day',
 		planText:
 			'Set a budget and what you like doing. Tripvuno suggests what to see and where to eat.',

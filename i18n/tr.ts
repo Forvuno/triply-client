@@ -29,7 +29,7 @@ export const tr: Strings = {
 		citiesTitle: 'Şehirlerinizi seçin',
 		citiesText:
 			'Bir seyahate gezeceğiniz sırayla en fazla beş şehir ekleyin.',
-		sampleCities: ['Roma', 'Floransa', 'Venedik'],
+		sampleCities: ['Roma', 'Floransa', 'Paris'],
 		planTitle: 'Her gün için bir plan',
 		planText:
 			'Bütçenizi ve neler yapmayı sevdiğinizi belirtin. Tripvuno gezilecek yerleri ve yemek yerlerini önersin.',

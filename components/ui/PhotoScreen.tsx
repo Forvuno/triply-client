@@ -100,7 +100,7 @@ export default function PhotoScreen({
 					imageUrl={imageUrl}
 					style={{ minHeight: heroHeight }}
 				>
-					{imageUrl && (
+					{city && (
 						<LinearGradient
 							colors={['rgba(0,0,0,0.45)', 'transparent']}
 							style={styles.topShade}
@@ -133,7 +133,7 @@ export default function PhotoScreen({
 						onPress={onHeroPress}
 						accessibilityRole={onHeroPress ? 'button' : 'header'}
 					>
-						<PhotoLabel imageUrl={imageUrl} style={styles.heroText}>
+						<PhotoLabel shaded={!!city} style={styles.heroText}>
 							<Text style={styles.title}>{title}</Text>
 							{subtitle && (
 								<Text style={styles.subtitle}>{subtitle}</Text>

@@ -197,9 +197,7 @@ export default function HomeScreen() {
 			<PhotoScreen
 				city={heroCity?.name}
 				imageUrl={heroCity?.imageUrl}
-				heroHeight={
-					nextTrip?.firstDestinationImageUrl ? 440 : 320
-				}
+				heroHeight={nextTrip ? 440 : 320}
 				title={
 					nextTrip
 						? t.home.nextTrip(

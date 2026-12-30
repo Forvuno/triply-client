@@ -12,8 +12,8 @@ const PAGE_COUNT = 3
 
 interface OnboardingPageProps {
 	page: number
-	// Gives the page its colour
 	city: string
+	imageUrl: string
 	title: string
 	description: string
 	// A sample of the real screen this page talks about
@@ -25,6 +25,7 @@ interface OnboardingPageProps {
 export default function OnboardingPage({
 	page,
 	city,
+	imageUrl,
 	title,
 	description,
 	children,
@@ -45,6 +46,7 @@ export default function OnboardingPage({
 	return (
 		<PhotoScreen
 			city={city}
+			imageUrl={imageUrl}
 			heroHeight={330}
 			title={title}
 			subtitle={description}

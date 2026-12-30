@@ -392,8 +392,8 @@ const useStyles = themedStyles((palette) => ({
 		maxHeight: 120,
 	},
 	criteriaCardSelected: {
-		borderColor: palette.selected,
-		backgroundColor: palette.selectedBackground,
+		borderColor: palette.primary,
+		backgroundColor: palette.primaryLight,
 	},
 	criteriaIcon: {
 		fontSize: 16,
@@ -406,7 +406,7 @@ const useStyles = themedStyles((palette) => ({
 		marginBottom: 4,
 	},
 	criteriaNameSelected: {
-		color: palette.selected,
+		color: palette.primary,
 	},
 	criteriaDescription: {
 		fontSize: 10,

@@ -13,7 +13,8 @@ This document outlines the modern, user-friendly design system implemented for t
 ### 2. **Photo-led**
 - The city's photo carries the screen; titles are white on the photo
 - Photos come from the backend (`imageUrl`, stored on S3). Never bundle or link other photos
-- A city without a photo gets its own solid dark colour (`getCityColor`)
+- The intro opens before sign-in, so it links the same S3 files from `constants/SamplePhotos.ts`
+- A city without a photo, or whose photo fails to load, gets the shared drawing `assets/images/city-fallback.png`, never a plain colour
 - Screens without a city (sign in, sign up) use the brand colour `BRAND_DARK`
 
 ### 3. **User Experience**
@@ -26,23 +27,23 @@ This document outlines the modern, user-friendly design system implemented for t
 The app follows the phone's light or dark setting. The values below are the light theme; both palettes are in `constants/Colors.ts`, and `hooks/usePalette.ts` gives styles the right one.
 
 ### Dark theme
-- **Background**: `#111827`, **Surface**: `#1f2937`, **Borders**: `#374151`
+- **Background**: `#15232f`, **Surface**: `#1f3243`, **Borders**: `#37495a`
 - **Text Primary**: `#f9fafb`, **Text Secondary**: `#d1d5db`
-- **Primary** (links, icons): `#818cf8`; the primary button stays `#6366f1` with white text
-- Photos, city colours and the brand hero are the same in both themes
+- **Primary** (links, icons): `#9fbfca`; the primary button stays `#3a7093` with white text
+- Photos, the city drawing and the brand hero are the same in both themes
 
 ### Primary Colors
-- **Primary**: `#6366f1` (Indigo 500)
-- **Brand Dark**: `#4338ca` (Indigo 700)
-- **Primary Light**: `#f0f4ff` (Indigo 50)
+Taken from the app icon: navy, sea blue and cream.
+- **Primary**: `#3a7093` (sea blue)
+- **Brand Dark**: `#22384c` (navy)
+- **Primary Light**: `#e6eff3`, also the background of a selected card
 
 ### Neutral Colors
 - **Text Primary**: `#1f2937` (Gray 800)
-- **Text Secondary**: `#6b7280` (Gray 500)
-- **Text Tertiary**: `#9ca3af` (Gray 400)
-- **Background**: `#f8f9fa` (Gray 50)
+- **Text Secondary**: `#5f6b78`
+- **Background**: `#fbf6ec` (cream)
 - **Surface**: `#ffffff` (White)
-- **Border**: `#f1f5f9` (Slate 50)
+- **Border**: `#f0e9da`
 
 ### Semantic Colors
 - **Success**: `#10b981` (Emerald 500)
@@ -71,11 +72,11 @@ The app follows the phone's light or dark setting. The values below are the ligh
 
 ### 1. **Buttons**
 - `components/ui/Button.tsx`, radius 28, optional Ionicons `icon`
-- Primary: `#6366f1` with white text, no gradient or shadow
-- Secondary: `#e5e7eb`; ghost: text only
+- Primary: `#3a7093` with white text, no gradient or shadow
+- Secondary: `#e9e3d6`; ghost: text only
 
 ### 2. **Cards**
-- Background `#ffffff`, border 1px solid `#e5e7eb`, radius 20px, padding 16px
+- Background `#ffffff`, border 1px solid `#e9e3d6`, radius 20px, padding 16px
 - No shadow
 
 ### 3. **Input Fields**
@@ -83,7 +84,7 @@ The app follows the phone's light or dark setting. The values below are the ligh
 
 ### 4. **Photo parts**
 - `PhotoScreen`: scrolling screen with the photo hero, status bar colours, back button and optional fixed footer
-- `CityPhoto`: a photo, or the city's colour with its initial. `PhotoLabel` darkens the photo behind white text
+- `CityPhoto`: the city's photo or the shared drawing; the brand colour when there is no city. `PhotoLabel` darkens the photo behind white text
 - `CityTile`: city tile with an optional selected check
 
 ### 5. **Icons**
@@ -110,7 +111,7 @@ The app follows the phone's light or dark setting. The values below are the ligh
 
 ### Loading, onboarding, sign in
 - Loading: photo of the trip's cities, progress line and an icon for each step
-- Onboarding: solid city colours with a sample of the real screen; sign in, sign up and code entry: brand colour
+- Onboarding: city photos with a sample of the real screen; sign in, sign up and code entry: brand colour
 
 ## Design Tokens
 

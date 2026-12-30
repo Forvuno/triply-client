@@ -35,7 +35,7 @@ export default function CityTile({
 				imageUrl={city.imageUrl}
 				style={[styles.tile, { width }]}
 			>
-				<PhotoLabel imageUrl={city.imageUrl} style={styles.label}>
+				<PhotoLabel style={styles.label}>
 					<Text style={styles.name}>{city.name}</Text>
 					<Text style={styles.country}>{city.country.name}</Text>
 				</PhotoLabel>

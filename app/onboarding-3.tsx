@@ -1,5 +1,6 @@
 import OnboardingPage from '@/components/OnboardingPage'
 import { DayCard } from '@/components/trip/DayCard'
+import { SAMPLE_PHOTOS } from '@/constants/SamplePhotos'
 import { useStrings } from '@/i18n'
 import { DayItinerary } from '@/services/trip/types'
 import React from 'react'
@@ -47,7 +48,8 @@ export default function OnboardingThree() {
 	return (
 		<OnboardingPage
 			page={3}
-			city="Tokyo"
+			city="Florence"
+			imageUrl={SAMPLE_PHOTOS.florence}
 			title={t.onboarding.daysTitle}
 			description={t.onboarding.daysText}
 		>
