@@ -1,6 +1,7 @@
 import Button from '@/components/ui/Button'
 import PhotoScreen from '@/components/ui/PhotoScreen'
 import TextField from '@/components/ui/TextField'
+import { getErrorText, useStrings } from '@/i18n'
 import { authService } from '@/services/auth/service'
 import { ApiError } from '@/services/http-client'
 import { profileService } from '@/services/profile/service'
@@ -17,6 +18,7 @@ import {
 } from 'react-native'
 
 export default function LoginScreen() {
+	const t = useStrings()
 	const [email, setEmail] = useState('')
 	const [password, setPassword] = useState('')
 	const [loading, setLoading] = useState(false)
@@ -25,7 +27,7 @@ export default function LoginScreen() {
 
 	const handleLogin = async () => {
 		if (!email || !password) {
-			Alert.alert('Error', 'Please fill in all fields')
+			Alert.alert(t.error, t.auth.fillAll)
 			return
 		}
 
@@ -46,8 +48,8 @@ export default function LoginScreen() {
 		} catch (error: any) {
 			const apiError = error as ApiError
 			Alert.alert(
-				'Login Failed',
-				apiError.message || 'An error occurred during login',
+				t.auth.loginFailed,
+				getErrorText(apiError, t.auth.loginFailedText),
 			)
 		} finally {
 			setLoading(false)
@@ -59,10 +61,10 @@ export default function LoginScreen() {
 			style={styles.keyboardView}
 			behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
 		>
-			<PhotoScreen heroHeight={280} title="Sign in">
+			<PhotoScreen heroHeight={280} title={t.auth.signIn}>
 				<View style={styles.content}>
 					<TextField
-						label="Email"
+						label={t.auth.email}
 						value={email}
 						onChangeText={setEmail}
 						keyboardType="email-address"
@@ -79,7 +81,7 @@ export default function LoginScreen() {
 					/>
 					<TextField
 						ref={passwordRef}
-						label="Password"
+						label={t.auth.password}
 						value={password}
 						onChangeText={setPassword}
 						secureTextEntry={true}
@@ -93,13 +95,13 @@ export default function LoginScreen() {
 					/>
 
 					<Button
-						title="Sign in"
+						title={t.auth.signIn}
 						size="large"
 						loading={loading}
 						onPress={handleLogin}
 					/>
 					<Button
-						title="Create an account"
+						title={t.auth.createAnAccount}
 						variant="ghost"
 						onPress={() => router.push('/signup')}
 					/>

@@ -1,6 +1,7 @@
 import Button from '@/components/ui/Button'
 import CityPhoto from '@/components/ui/CityPhoto'
 import { themedStyles, usePalette } from '@/hooks/usePalette'
+import { formatMoney, useStrings } from '@/i18n'
 import { City } from '@/services/city/types'
 import { Criteria } from '@/services/recommendation/types'
 import { Ionicons } from '@expo/vector-icons'
@@ -55,6 +56,7 @@ export default function CreateTripPlanOverview({
 }: CreateTripPlanOverviewProps) {
 	const palette = usePalette()
 	const styles = useStyles()
+	const t = useStrings()
 	if (selectedCities.length === 0) {
 		return null
 	}
@@ -124,7 +126,7 @@ export default function CreateTripPlanOverview({
 								name="reorder-two"
 								size={24}
 								color={palette.icon}
-								accessibilityLabel="Drag to reorder"
+								accessibilityLabel={t.create.drag}
 							/>
 						</View>
 					</GestureDetector>
@@ -139,14 +141,8 @@ export default function CreateTripPlanOverview({
 						{cityWithCriteria.city.name}
 					</Text>
 					<Text style={styles.secondaryText}>
-						{cityWithCriteria.data.duration}{' '}
-						{cityWithCriteria.data.duration === 1
-							? 'day'
-							: 'days'}
-						, $
-						{cityWithCriteria.data.budget.toLocaleString(
-							'en-US',
-						)}
+						{t.days(cityWithCriteria.data.duration)},{' '}
+						{formatMoney(cityWithCriteria.data.budget)}
 					</Text>
 					<Text style={styles.secondaryText}>
 						{cityWithCriteria.data.criterias
@@ -161,7 +157,9 @@ export default function CreateTripPlanOverview({
 						}}
 						style={styles.cityAction}
 						accessibilityRole="button"
-						accessibilityLabel={`Edit ${cityWithCriteria.city.name}`}
+						accessibilityLabel={t.create.editCity(
+							cityWithCriteria.city.name,
+						)}
 					>
 						<Ionicons
 							name="create-outline"
@@ -176,7 +174,9 @@ export default function CreateTripPlanOverview({
 					}}
 					style={styles.cityAction}
 					accessibilityRole="button"
-					accessibilityLabel={`Remove ${cityWithCriteria.city.name}`}
+					accessibilityLabel={t.create.removeCity(
+						cityWithCriteria.city.name,
+					)}
 				>
 					<Ionicons name="close" size={24} color={palette.icon} />
 				</TouchableOpacity>
@@ -187,18 +187,25 @@ export default function CreateTripPlanOverview({
 	return (
 		<View>
 			<Text style={styles.sectionTitle} accessibilityRole="header">
-				Your trip
+				{t.create.yourTrip}
 			</Text>
 			<Text style={styles.secondaryText}>
 				{tripStartDate &&
-					`${formatDateForDisplay(tripStartDate)} to ${formatDateForDisplay(
-						new Date(
-							tripStartDate.getTime() +
-								((tripDuration ?? 0) - 1) * 24 * 60 * 60 * 1000,
+					`${t.fromTo(
+						formatDateForDisplay(tripStartDate),
+						formatDateForDisplay(
+							new Date(
+								tripStartDate.getTime() +
+									((tripDuration ?? 0) - 1) *
+										24 *
+										60 *
+										60 *
+										1000,
+							),
 						),
 					)}\n`}
-				{selectedCities.length} of {maxCities} cities
-				{selectedCities.length > 1 && ', drag to reorder'}
+				{t.create.citiesOf(selectedCities.length, maxCities)}
+				{selectedCities.length > 1 && `, ${t.create.dragHint}`}
 			</Text>
 
 			<View style={styles.cities}>
@@ -212,22 +219,19 @@ export default function CreateTripPlanOverview({
 			</View>
 
 			<View style={styles.total}>
-				<Text style={styles.cityName}>Total per person</Text>
+				<Text style={styles.cityName}>{t.create.total}</Text>
 				<Text style={styles.cityName}>
-					$
-					{selectedCities
-						.reduce((total, cityWithCriteria) => {
+					{formatMoney(
+						selectedCities.reduce((total, cityWithCriteria) => {
 							const budget = cityWithCriteria.data.budget
 							return total + (isNaN(budget) ? 0 : budget)
-						}, 0)
-						.toLocaleString('en-US', {
-							maximumFractionDigits: 2,
-						})}
+						}, 0),
+					)}
 				</Text>
 			</View>
 
 			<Button
-				title="Create trip"
+				title={t.create.createTrip}
 				size="large"
 				loading={isFinalizing}
 				onPress={onFinalizeTripSelection}

@@ -1,4 +1,5 @@
 // HTTP Client with error handling
+import { getLanguage, languageReady } from '@/i18n'
 import { API_CONFIG } from './api-config'
 import { tokenManager } from './auth/token-manager'
 import { networkMonitor } from './network-monitor'
@@ -176,11 +177,14 @@ class HttpClient {
 	): Promise<ApiResponse<T>> {
 		// Get auth header if available
 		const authHeader = await tokenManager.getAuthHeader()
+		await languageReady
 
 		const config: RequestInit = {
 			...options,
 			headers: {
 				'Content-Type': 'application/json',
+				// The server answers trips, cities and interests in this language
+				'Accept-Language': getLanguage(),
 				...authHeader,
 				...options.headers,
 			},

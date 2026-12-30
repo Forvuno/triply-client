@@ -2,6 +2,7 @@ import Button from '@/components/ui/Button'
 import PhotoScreen from '@/components/ui/PhotoScreen'
 import TextField from '@/components/ui/TextField'
 import { themedStyles } from '@/hooks/usePalette'
+import { useStrings } from '@/i18n'
 import { Criteria } from '@/services/recommendation/types'
 import React, { useCallback, useState } from 'react'
 import {
@@ -44,6 +45,7 @@ export default function CriteriaModal({
 	onSubmit,
 }: CriteriaModalProps) {
 	const styles = useStyles()
+	const t = useStrings()
 	const [budget, setBudget] = useState('')
 	const [duration, setDuration] = useState('')
 	const [selectedCriterias, setSelectedCriterias] = useState<Criteria[]>([])
@@ -130,43 +132,31 @@ export default function CriteriaModal({
 		if (!city) return
 
 		if (!budget.trim()) {
-			Alert.alert(
-				'Missing Information',
-				'Please enter a budget for this city.',
-			)
+			Alert.alert(t.create.missing, t.criteria.missingBudget)
 			return
 		}
 
 		if (!duration.trim()) {
-			Alert.alert(
-				'Missing Information',
-				'Please enter how long you want to stay in this city.',
-			)
+			Alert.alert(t.create.missing, t.criteria.missingDays)
 			return
 		}
 
 		const parsedDuration = parseInt(duration, 10)
 		if (Number.isNaN(parsedDuration) || parsedDuration <= 0) {
-			Alert.alert(
-				'Invalid Duration',
-				'Please enter a valid number of days greater than zero.',
-			)
+			Alert.alert(t.criteria.invalidDays, t.criteria.invalidDaysText)
 			return
 		}
 
 		if (parsedDuration > MAX_DURATION_DAYS) {
 			Alert.alert(
-				'Duration Too Long',
-				`You can stay up to ${MAX_DURATION_DAYS} days in each city.`,
+				t.criteria.tooLong,
+				t.criteria.tooLongText(MAX_DURATION_DAYS),
 			)
 			return
 		}
 
 		if (selectedCriterias.length === 0) {
-			Alert.alert(
-				'Missing Information',
-				'Please select at least one activity you want to do in this city.',
-			)
+			Alert.alert(t.create.missing, t.criteria.missingActivity)
 			return
 		}
 
@@ -219,14 +209,16 @@ export default function CriteriaModal({
 				footer={
 					<View style={styles.actions}>
 						<Button
-							title="Cancel"
+							title={t.cancel}
 							variant="secondary"
 							size="large"
 							style={styles.action}
 							onPress={handleClose}
 						/>
 						<Button
-							title={initialData ? 'Save' : 'Add city'}
+							title={
+								initialData ? t.criteria.save : t.criteria.addCity
+							}
 							size="large"
 							style={styles.action}
 							onPress={handleSubmit}
@@ -236,15 +228,15 @@ export default function CriteriaModal({
 			>
 				<View style={styles.content}>
 					<TextField
-						label="Budget per person, in dollars"
-						hint="For activities and food. Leave out hotels and transport."
+						label={t.criteria.budget}
+						hint={t.criteria.budgetHint}
 						value={budget}
 						onChangeText={handleBudgetChange}
 						keyboardType="decimal-pad"
 					/>
 					<TextField
-						label="Days"
-						hint={`Up to ${MAX_DURATION_DAYS} in one city.`}
+						label={t.criteria.days}
+						hint={t.criteria.daysHint(MAX_DURATION_DAYS)}
 						value={duration}
 						onChangeText={handleDurationChange}
 						keyboardType="number-pad"
@@ -255,7 +247,7 @@ export default function CriteriaModal({
 							style={styles.sectionTitle}
 							accessibilityRole="header"
 						>
-							What do you want to do?
+							{t.criteria.question}
 						</Text>
 						{recommendationCriterias.length > 0 ? (
 							Object.entries(criteriasByCategory).map(
@@ -274,12 +266,18 @@ export default function CriteriaModal({
 												]}
 											/>
 											<Text style={styles.categoryTitle}>
-												{category
-													.charAt(0)
-													.toUpperCase() +
+												{t.criteria.categories[
 													category
-														.slice(1)
-														.replaceAll('_', ' ')}
+												] ??
+													category
+														.charAt(0)
+														.toUpperCase() +
+														category
+															.slice(1)
+															.replaceAll(
+																'_',
+																' ',
+															)}
 											</Text>
 										</View>
 										<View style={styles.criteriaGrid}>
@@ -341,7 +339,7 @@ export default function CriteriaModal({
 							)
 						) : (
 							<Text style={styles.secondaryText}>
-								Loading activities...
+								{t.criteria.loading}
 							</Text>
 						)}
 					</View>

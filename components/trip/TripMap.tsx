@@ -1,5 +1,6 @@
 import { getDayColor } from '@/constants/Colors'
 import { themedStyles, useTheme } from '@/hooks/usePalette'
+import { useStrings } from '@/i18n'
 import { CityItinerary, Place } from '@/services/trip/types'
 import { decodePolyline, RouteCoordinate } from '@/utils/route'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
@@ -110,6 +111,7 @@ export function TripMap({
 	selectedCityIndex,
 }: TripMapProps) {
 	const styles = useStyles()
+	const t = useStrings()
 	const theme = useTheme()
 	const [mapHasError, setMapHasError] = useState(false)
 	const mapReadyRef = useRef(false)
@@ -212,9 +214,7 @@ export function TripMap({
 	if (markers.length === 0) {
 		return (
 			<View style={styles.noMapContainer}>
-				<Text style={styles.noMapText}>
-					None of these places are on the map yet
-				</Text>
+				<Text style={styles.noMapText}>{t.trip.noMap}</Text>
 			</View>
 		)
 	}
@@ -222,7 +222,7 @@ export function TripMap({
 	if (mapHasError) {
 		return (
 			<View style={styles.mapErrorContainer}>
-				<Text style={styles.mapErrorText}>The map couldn&apos;t be loaded</Text>
+				<Text style={styles.mapErrorText}>{t.trip.mapFailed}</Text>
 			</View>
 		)
 	}
@@ -270,7 +270,10 @@ export function TripMap({
 									key={`${marker.place.name}-${marker.dayNumber}-${index}`}
 									coordinate={marker.coordinate}
 									title={marker.place.name}
-									description={`Day ${marker.dayNumber}, stop ${marker.placeIndexInDay}`}
+									description={t.trip.stop(
+										marker.dayNumber,
+										marker.placeIndexInDay,
+									)}
 								>
 									<View
 										style={[

@@ -1,5 +1,6 @@
 import { usePlaceholderColor } from '@/hooks/usePlaceholderColor'
 import { themedStyles, usePalette } from '@/hooks/usePalette'
+import { useStrings } from '@/i18n'
 import { Ionicons } from '@expo/vector-icons'
 import React from 'react'
 import {
@@ -28,6 +29,7 @@ export default function SearchBar({
 }: SearchBarProps) {
 	const palette = usePalette()
 	const styles = useStyles()
+	const t = useStrings()
 	const defaultPlaceholderColor = usePlaceholderColor()
 
 	const containerStyles = [
@@ -56,7 +58,7 @@ export default function SearchBar({
 					style={buttonStyles}
 					onPress={onSearchPress}
 					accessibilityRole="button"
-					accessibilityLabel="Search"
+					accessibilityLabel={t.search}
 				>
 					<Ionicons name="search" size={22} color={palette.primary} />
 				</TouchableOpacity>

@@ -1,6 +1,7 @@
 import CityPhoto from '@/components/ui/CityPhoto'
 import SearchBar from '@/components/ui/SearchBar'
 import { themedStyles, usePalette } from '@/hooks/usePalette'
+import { getLocale, useStrings } from '@/i18n'
 import { City } from '@/services/city/types'
 import { Ionicons } from '@expo/vector-icons'
 import React from 'react'
@@ -43,6 +44,7 @@ export default function DestinationSearch({
 }: DestinationSearchProps) {
 	const palette = usePalette()
 	const styles = useStyles()
+	const t = useStrings()
 	return (
 		<View>
 			<SearchBar
@@ -50,9 +52,9 @@ export default function DestinationSearch({
 				onChangeText={onSearchQueryChange}
 				onSubmitEditing={onSearch}
 				onSearchPress={onSearch}
-				placeholder="Search for a city"
+				placeholder={t.create.searchCity}
 				placeholderTextColor={palette.icon}
-				accessibilityLabel="Search for a city"
+				accessibilityLabel={t.create.searchCity}
 				autoCapitalize="words"
 				returnKeyType="search"
 				variant="filled"
@@ -65,7 +67,7 @@ export default function DestinationSearch({
 					<ActivityIndicator
 						style={styles.loading}
 						color={palette.primary}
-						accessibilityLabel="Searching"
+						accessibilityLabel={t.create.searching}
 					/>
 				) : searchResults.length > 0 ? (
 					searchResults.map((city) => {
@@ -91,8 +93,12 @@ export default function DestinationSearch({
 										{city.name}
 									</Text>
 									<Text style={styles.secondaryText}>
-										{city.country.name}, population{' '}
-										{city.population.toLocaleString('en-US')}
+										{t.create.population(
+											city.country.name,
+											city.population.toLocaleString(
+												getLocale(),
+											),
+										)}
 									</Text>
 								</View>
 								<Ionicons
@@ -105,7 +111,7 @@ export default function DestinationSearch({
 					})
 				) : hasSearched ? (
 					<Text style={[styles.secondaryText, styles.noResults]}>
-						No cities found for &quot;{searchQuery}&quot;
+						{t.create.noCities(searchQuery)}
 					</Text>
 				) : null)}
 		</View>

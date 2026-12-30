@@ -1,3 +1,5 @@
+import { getLanguage, getLocale } from '@/i18n'
+
 export const formatDateOnly = (dateInput: Date | string) => {
 	const d = new Date(dateInput)
 	return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(
@@ -10,7 +12,7 @@ export const formatDateOnly = (dateInput: Date | string) => {
 export const parseDateOnly = (date: string) => new Date(`${date}T00:00`)
 
 const formatDay = (date: Date) =>
-	date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+	date.toLocaleDateString(getLocale(), { month: 'short', day: 'numeric' })
 
 export const formatDateRange = (startDate: string, endDate: string) => {
 	const start = parseDateOnly(startDate)
@@ -19,5 +21,9 @@ export const formatDateRange = (startDate: string, endDate: string) => {
 	const sameMonth =
 		start.getMonth() === end.getMonth() &&
 		start.getFullYear() === end.getFullYear()
-	return `${formatDay(start)} – ${sameMonth ? end.getDate() : formatDay(end)}`
+	if (!sameMonth) return `${formatDay(start)} – ${formatDay(end)}`
+	// The month goes last in Turkish
+	return getLanguage() === 'tr'
+		? `${start.getDate()} – ${formatDay(end)}`
+		: `${formatDay(start)} – ${end.getDate()}`
 }

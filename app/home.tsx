@@ -7,6 +7,14 @@ import PhotoScreen, {
 } from '@/components/ui/PhotoScreen'
 import { useTripContext } from '@/contexts/TripContext'
 import { themedStyles, usePalette } from '@/hooks/usePalette'
+import {
+	formatMoney,
+	getLanguage,
+	setLanguage,
+	type Strings,
+	useLanguage,
+	useStrings,
+} from '@/i18n'
 import { authService } from '@/services/auth/service'
 import { cityService } from '@/services/city/service'
 import { City } from '@/services/city/types'
@@ -18,7 +26,7 @@ import { TripOverview } from '@/services/trip/types'
 import { formatDateRange, parseDateOnly } from '@/utils/date'
 import { Ionicons } from '@expo/vector-icons'
 import { useRouter } from 'expo-router'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import {
 	ActivityIndicator,
 	Alert,
@@ -32,31 +40,30 @@ import {
 
 const GRID_GAP = 12
 
-const formatCountdown = (startDate: string) => {
-	const days = Math.round(
+const getDaysLeft = (startDate: string) =>
+	Math.round(
 		(parseDateOnly(startDate).getTime() - new Date().setHours(0, 0, 0, 0)) /
 			86_400_000,
 	)
-	if (days <= 0) return 'today'
-	return days === 1 ? 'tomorrow' : `in ${days} days`
-}
 
-const formatRoute = (trip: TripOverview) =>
+const formatRoute = (trip: TripOverview, t: Strings) =>
 	trip.totalDestinations > 1
-		? `${trip.firstDestination} to ${trip.lastDestination}`
+		? t.fromTo(trip.firstDestination, trip.lastDestination)
 		: trip.firstDestination
 
-const formatTripFacts = (trip: TripOverview) => {
+const formatTripFacts = (trip: TripOverview, t: Strings) => {
 	const length =
 		trip.totalDestinations > 1
-			? `${trip.totalDestinations} cities`
-			: `${trip.totalDuration} ${trip.totalDuration === 1 ? 'day' : 'days'}`
-	return `${formatDateRange(trip.startDate, trip.endDate)}, ${length}, $${trip.totalBudget.toLocaleString('en-US')}`
+			? t.cities(trip.totalDestinations)
+			: t.days(trip.totalDuration)
+	return `${formatDateRange(trip.startDate, trip.endDate)}, ${length}, ${formatMoney(trip.totalBudget)}`
 }
 
 export default function HomeScreen() {
 	const palette = usePalette()
 	const styles = useStyles()
+	const t = useStrings()
+	const language = useLanguage()
 	const [profile, setProfile] = useState<Profile | null>(null)
 	const [loading, setLoading] = useState(true)
 	const [showProfileMenu, setShowProfileMenu] = useState(false)
@@ -67,6 +74,7 @@ export default function HomeScreen() {
 	const router = useRouter()
 	const { width } = useWindowDimensions()
 	const topInset = useTopInset()
+	const userLoad = useRef<Promise<void> | null>(null)
 
 	const loadUserData = async () => {
 		try {
@@ -87,6 +95,8 @@ export default function HomeScreen() {
 	const loadPopularCities = async () => {
 		try {
 			const cities = await cityService.getPopularCities()
+			// The language was changed again while this was loading
+			if (language !== getLanguage()) return
 			setPopularCities(cities)
 		} catch (error) {
 			Logger.error('Error loading popular cities:', error)
@@ -97,19 +107,22 @@ export default function HomeScreen() {
 	const loadUpcomingTrips = async () => {
 		try {
 			const trips = await tripService.getTripsOverview()
+			if (language !== getLanguage()) return
 			setUpcomingTrips(trips)
 		} catch (error) {
 			Logger.error('Error loading upcoming trips:', error)
 		}
 	}
 
+	// City names come from the server in the current language
 	useEffect(() => {
 		loadPopularCities()
+		userLoad.current ??= loadUserData()
 		// The headline depends on both, so wait for both instead of swapping it on screen.
-		Promise.all([loadUserData(), loadUpcomingTrips()]).finally(() =>
+		Promise.all([userLoad.current, loadUpcomingTrips()]).finally(() =>
 			setLoading(false),
 		)
-	}, [])
+	}, [language])
 
 	const handlePlanTrip = (city?: City) => {
 		clearTripData()
@@ -126,25 +139,28 @@ export default function HomeScreen() {
 		router.push('/my-trips')
 	}
 
+	const handleLanguageChange = () => {
+		setShowProfileMenu(false)
+		setLanguage(language === 'tr' ? 'en' : 'tr')
+		tripService.translateActiveTrips()
+	}
+
 	const handleLogout = () => {
 		setShowProfileMenu(false)
-		Alert.alert('Log out', 'Are you sure you want to log out?', [
+		Alert.alert(t.home.logOut, t.home.logOutText, [
 			{
-				text: 'Cancel',
+				text: t.cancel,
 				style: 'cancel',
 			},
 			{
-				text: 'Log out',
+				text: t.home.logOut,
 				onPress: async () => {
 					try {
 						await authService.logout()
 						router.replace('/login' as any)
 					} catch (error) {
 						console.error('Logout error:', error)
-						Alert.alert(
-							'Error',
-							'Failed to log out. Please try again.',
-						)
+						Alert.alert(t.error, t.home.logOutFailed)
 					}
 				},
 			},
@@ -157,7 +173,7 @@ export default function HomeScreen() {
 				<ActivityIndicator
 					size="large"
 					color={palette.primary}
-					accessibilityLabel="Loading"
+					accessibilityLabel={t.loading}
 				/>
 			</View>
 		)
@@ -186,10 +202,13 @@ export default function HomeScreen() {
 				}
 				title={
 					nextTrip
-						? `${nextTrip.firstDestination} ${formatCountdown(nextTrip.startDate)}`
-						: `Where to next${profile?.name ? `, ${profile.name}` : ''}?`
+						? t.home.nextTrip(
+								nextTrip.firstDestination,
+								getDaysLeft(nextTrip.startDate),
+							)
+						: t.home.whereNext(profile?.name)
 				}
-				subtitle={nextTrip && formatTripFacts(nextTrip)}
+				subtitle={nextTrip && formatTripFacts(nextTrip, t)}
 				onHeroPress={
 					nextTrip ? () => handleTripPress(nextTrip.id) : undefined
 				}
@@ -198,7 +217,7 @@ export default function HomeScreen() {
 						style={styles.avatar}
 						onPress={() => setShowProfileMenu(true)}
 						accessibilityRole="button"
-						accessibilityLabel="Account menu"
+						accessibilityLabel={t.home.accountMenu}
 					>
 						<Text style={styles.avatarText}>
 							{profile?.name?.charAt(0)?.toUpperCase() || 'U'}
@@ -207,7 +226,7 @@ export default function HomeScreen() {
 				}
 			>
 				<Button
-					title={nextTrip ? 'Plan another trip' : 'Plan a trip'}
+					title={nextTrip ? t.home.planAnother : t.planTrip}
 					size="large"
 					icon="add"
 					onPress={() => handlePlanTrip()}
@@ -220,7 +239,7 @@ export default function HomeScreen() {
 								style={styles.sectionTitle}
 								accessibilityRole="header"
 							>
-								Later
+								{t.home.later}
 							</Text>
 							<TouchableOpacity
 								style={styles.sectionLink}
@@ -228,7 +247,7 @@ export default function HomeScreen() {
 								accessibilityRole="button"
 							>
 								<Text style={styles.sectionLinkText}>
-									All trips
+									{t.home.allTrips}
 								</Text>
 							</TouchableOpacity>
 						</View>
@@ -238,7 +257,7 @@ export default function HomeScreen() {
 								style={styles.laterTrip}
 								onPress={() => handleTripPress(trip.id)}
 								accessibilityRole="button"
-								accessibilityLabel={`${formatRoute(trip)}, ${formatDateRange(trip.startDate, trip.endDate)}`}
+								accessibilityLabel={`${formatRoute(trip, t)}, ${formatDateRange(trip.startDate, trip.endDate)}`}
 							>
 								<CityPhoto
 									city={trip.firstDestination}
@@ -247,7 +266,7 @@ export default function HomeScreen() {
 								/>
 								<View style={styles.laterTripText}>
 									<Text style={styles.laterTripRoute}>
-										{formatRoute(trip)}
+										{formatRoute(trip, t)}
 									</Text>
 									<Text style={styles.secondaryText}>
 										{formatDateRange(
@@ -267,15 +286,15 @@ export default function HomeScreen() {
 							style={styles.sectionTitle}
 							accessibilityRole="header"
 						>
-							Popular destinations
+							{t.popularDestinations}
 						</Text>
 						{citiesFailed ? (
 							<View style={styles.citiesError}>
 								<Text style={styles.secondaryText}>
-									Destinations couldn&apos;t be loaded.
+									{t.home.citiesFailed}
 								</Text>
 								<Button
-									title="Try again"
+									title={t.home.tryAgain}
 									variant="secondary"
 									onPress={() => {
 										setCitiesFailed(false)
@@ -294,7 +313,10 @@ export default function HomeScreen() {
 												onPress={() =>
 													handlePlanTrip(city)
 												}
-												accessibilityLabel={`Plan a trip to ${city.name}, ${city.country.name}`}
+												accessibilityLabel={t.home.planTripTo(
+													city.name,
+													city.country.name,
+												)}
 											/>
 										))
 									: [0, 1, 2, 3].map((tile) => (
@@ -326,27 +348,44 @@ export default function HomeScreen() {
 							style={styles.menuItem}
 							onPress={handleMyTrips}
 							accessibilityRole="button"
-							accessibilityLabel="My trips"
+							accessibilityLabel={t.myTrips}
 						>
 							<Ionicons
 								name="map-outline"
 								size={20}
 								color={palette.icon}
 							/>
-							<Text style={styles.menuText}>My trips</Text>
+							<Text style={styles.menuText}>{t.myTrips}</Text>
+						</TouchableOpacity>
+						<TouchableOpacity
+							style={styles.menuItem}
+							onPress={handleLanguageChange}
+							accessibilityRole="button"
+							accessibilityLabel={t.home.otherLanguage}
+						>
+							<Ionicons
+								name="language-outline"
+								size={20}
+								color={palette.icon}
+							/>
+							<Text style={styles.menuText}>
+								{t.home.otherLanguage}
+							</Text>
 						</TouchableOpacity>
 						<TouchableOpacity
 							style={styles.menuItem}
 							onPress={handleLogout}
 							accessibilityRole="button"
-							accessibilityLabel="Log out"
+							accessibilityLabel={t.home.logOut}
 						>
 							<Ionicons
 								name="log-out-outline"
 								size={20}
 								color={palette.icon}
 							/>
-							<Text style={styles.menuText}>Log out</Text>
+							<Text style={styles.menuText}>
+								{t.home.logOut}
+							</Text>
 						</TouchableOpacity>
 					</View>
 				</Pressable>

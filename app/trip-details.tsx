@@ -5,6 +5,7 @@ import CityPhoto from '@/components/ui/CityPhoto'
 import PhotoScreen, { SCREEN_PADDING } from '@/components/ui/PhotoScreen'
 import { useTripContext } from '@/contexts/TripContext'
 import { themedStyles, usePalette } from '@/hooks/usePalette'
+import { getStrings, useLanguage, useStrings } from '@/i18n'
 import { Logger } from '@/services/logger'
 import { tripService } from '@/services/trip/service'
 import { TripDetails } from '@/services/trip/types'
@@ -35,6 +36,8 @@ const openStore = async () => {
 export default function TripDetailsScreen() {
 	const palette = usePalette()
 	const styles = useStyles()
+	const t = useStrings()
+	const language = useLanguage()
 	const router = useRouter()
 	const { tripId, from } = useLocalSearchParams<{
 		tripId?: string
@@ -96,6 +99,7 @@ export default function TripDetailsScreen() {
 				if (tripId) {
 					if (!isMounted) return
 					const details = await tripService.getTripById(tripId)
+					if (!isMounted) return
 
 					if (
 						!details ||
@@ -115,11 +119,11 @@ export default function TripDetailsScreen() {
 				if (!isMounted) return
 				Logger.error('Error loading trip details:', error)
 				Alert.alert(
-					'Error',
-					'Failed to load trip details. Please try again.',
+					getStrings().error,
+					getStrings().trip.loadFailed,
 					[
 						{
-							text: 'OK',
+							text: getStrings().ok,
 							onPress: () => router.replace('/home'),
 						},
 					],
@@ -136,7 +140,7 @@ export default function TripDetailsScreen() {
 		return () => {
 			isMounted = false
 		}
-	}, [tripId, contextTripDetails, router])
+	}, [tripId, contextTripDetails, router, language])
 
 	useEffect(() => {
 		if (isLoading || !tripDetails || hasShownStorePromptRef.current) {
@@ -150,15 +154,15 @@ export default function TripDetailsScreen() {
 		hasShownStorePromptRef.current = true
 		const promptTimer = setTimeout(() => {
 			Alert.alert(
-				'Did you like Triply?',
-				'Did you like the app and your trip suggestion?',
+				getStrings().trip.like,
+				getStrings().trip.likeText,
 				[
 					{
-						text: 'No',
+						text: getStrings().trip.no,
 						style: 'cancel',
 					},
 					{
-						text: 'Yes',
+						text: getStrings().trip.yes,
 						onPress: async () => {
 							try {
 								const canRequestReview =
@@ -197,7 +201,7 @@ export default function TripDetailsScreen() {
 				<ActivityIndicator
 					size="large"
 					color={palette.primary}
-					accessibilityLabel="Loading"
+					accessibilityLabel={t.loading}
 				/>
 			</View>
 		)
@@ -209,11 +213,11 @@ export default function TripDetailsScreen() {
 		return (
 			<PhotoScreen
 				heroHeight={360}
-				title="This trip can't be shown"
-				subtitle="Open it again from My trips, or plan a new one."
+				title={t.trip.unavailable}
+				subtitle={t.trip.unavailableText}
 			>
 				<Button
-					title="Go to home"
+					title={t.goHome}
 					size="large"
 					onPress={() => router.replace('/home')}
 				/>
@@ -229,7 +233,7 @@ export default function TripDetailsScreen() {
 			city={cityName}
 			imageUrl={imageUrl}
 			heroHeight={imageUrl ? 360 : 280}
-			title={`${cityName}, ${days.length} ${days.length === 1 ? 'day' : 'days'}`}
+			title={`${cityName}, ${t.days(days.length)}`}
 			subtitle={
 				days.length > 0
 					? formatDateRange(days[0].date, days[days.length - 1].date)

@@ -1,6 +1,7 @@
 import { SCREEN_PADDING } from '@/components/ui/PhotoScreen';
 import ScreenHeader from '@/components/ui/ScreenHeader';
 import { themedStyles, usePalette, useTheme } from '@/hooks/usePalette';
+import { getLocale, useLanguage, useStrings } from '@/i18n';
 import { cityService } from '@/services/city/service';
 import { Logger } from '@/services/logger';
 import { recommendationService } from '@/services/recommendation/service';
@@ -42,6 +43,8 @@ interface CriteriaModalState {
 export default function CreateTripScreen() {
 	const palette = usePalette()
 	const styles = useStyles()
+	const t = useStrings()
+	const language = useLanguage()
 	const theme = useTheme()
 	const {
 		selectedCities,
@@ -113,7 +116,7 @@ export default function CreateTripScreen() {
 	useEffect(() => {
 		loadPopularCities()
 		loadActivityOptions()
-	}, [])
+	}, [language])
 
 	useEffect(() => {
 		if (selectedCity) {
@@ -190,8 +193,8 @@ export default function CreateTripScreen() {
 		} else {
 			if (selectedCities.length >= MAX_TRIP_CITIES) {
 				Alert.alert(
-					'City Limit Reached',
-					`You can add up to ${MAX_TRIP_CITIES} cities per trip. Remove a city before adding a new one.`,
+					t.create.cityLimit,
+					t.create.cityLimitText(MAX_TRIP_CITIES),
 				)
 				return
 			}
@@ -223,8 +226,8 @@ export default function CreateTripScreen() {
 		const existingIndex = selectedCities.findIndex((c) => c.city.id === city.id)
 		if (existingIndex === -1 && selectedCities.length >= MAX_TRIP_CITIES) {
 			Alert.alert(
-				'City Limit Reached',
-				`You can add up to ${MAX_TRIP_CITIES} cities per trip. Remove a city before adding a new one.`,
+				t.create.cityLimit,
+				t.create.cityLimitText(MAX_TRIP_CITIES),
 			)
 			return
 		}
@@ -256,18 +259,12 @@ export default function CreateTripScreen() {
 			return
 		}
 		if (!tripStartDate) {
-			Alert.alert(
-				'Missing Information',
-				'Please select your trip start date.',
-			)
+			Alert.alert(t.create.missing, t.create.missingDate)
 			return
 		}
 
 		if (selectedCities.length === 0) {
-			Alert.alert(
-				'No Cities Selected',
-				'Please select at least one city for your trip.',
-			)
+			Alert.alert(t.create.noCity, t.create.noCityText)
 			return
 		}
 
@@ -292,7 +289,7 @@ export default function CreateTripScreen() {
 			router.push('/trip-loading')
 		} catch (error) {
 			Logger.error('Error storing cities data:', error)
-			Alert.alert('Error', 'Failed to prepare trip. Please try again.')
+			Alert.alert(t.error, t.create.failed)
 		} finally {
 			if (isMounted.current) {
 				setIsFinalizing(false)
@@ -301,8 +298,8 @@ export default function CreateTripScreen() {
 	}
 
 	const formatDateForDisplay = (date: Date | null): string => {
-		if (!date) return 'Select date'
-		return date.toLocaleDateString('en-US', {
+		if (!date) return t.create.selectDate
+		return date.toLocaleDateString(getLocale(), {
 			year: 'numeric',
 			month: 'long',
 			day: 'numeric',
@@ -332,7 +329,7 @@ export default function CreateTripScreen() {
 				behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
 				style={styles.keyboardAvoid}
 			>
-				<ScreenHeader title="Plan a trip" onBack={handleBackPress} />
+				<ScreenHeader title={t.planTrip} onBack={handleBackPress} />
 
 				<ScrollView
 					contentContainerStyle={styles.content}
@@ -348,7 +345,9 @@ export default function CreateTripScreen() {
 							accessibilityState={{ expanded: showDatePicker }}
 						>
 							<View>
-								<Text style={styles.dateLabel}>Start date</Text>
+								<Text style={styles.dateLabel}>
+									{t.create.startDate}
+								</Text>
 								<Text style={styles.dateValue}>
 									{formatDateForDisplay(tripStartDate)}
 								</Text>
@@ -365,6 +364,7 @@ export default function CreateTripScreen() {
 								<DateTimePicker
 									value={tripStartDate}
 									mode="date"
+									locale={getLocale()}
 									display={
 										Platform.OS === 'ios'
 											? 'spinner'

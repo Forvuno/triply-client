@@ -49,6 +49,12 @@ Three backend services, each with its own base URL from environment config:
 
 `services/api-config.ts` centralizes all base URLs and timeout config.
 
+### Languages
+The app is in English and Turkish. It starts in the phone's language; the choice from the profile menu is saved on the device.
+- Every text a user can see or hear lives in `i18n/en.ts` and `i18n/tr.ts`; a key missing in Turkish fails the type check. Components read it with `useStrings()`, code outside React with `getStrings()`.
+- Format dates and numbers with `getLocale()`, money with `formatMoney()`, and show server errors through `getErrorText()`.
+- Trips, cities and interests come translated from the server, which follows the `Accept-Language` header `http-client.ts` sends. A screen that loads them reloads when `useLanguage()` changes.
+
 ### Forvuno SDK
 `@forvuno/sdk` (source and README in the `forvuno/forvuno-sdk` repo) is installed from the packed file in `vendor/`. It needs Expo 58 or later. To update it, `npm pack` a new version there into `vendor/` and `npm install` that file.
 - Dev tools bubble (console logs, network inspector): mounted in `app/_layout.tsx`, on only when `devTools/flag.ts` allows it. `devTools/install.ts` must stay the first import there.

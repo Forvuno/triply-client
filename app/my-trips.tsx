@@ -6,6 +6,7 @@ import ScreenHeader from '@/components/ui/ScreenHeader'
 import { ON_COLOR } from '@/constants/Colors'
 import { useTripContext } from '@/contexts/TripContext'
 import { themedStyles, usePalette } from '@/hooks/usePalette'
+import { formatMoney, useLanguage, useStrings } from '@/i18n'
 import { Logger } from '@/services/logger'
 import { tripService } from '@/services/trip/service'
 import { MyTrip } from '@/services/trip/types'
@@ -25,6 +26,8 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 export default function MyTripsScreen() {
 	const palette = usePalette()
 	const styles = useStyles()
+	const t = useStrings()
+	const language = useLanguage()
 	const [trips, setTrips] = useState<MyTrip[]>([])
 	const [loading, setLoading] = useState(true)
 	const router = useRouter()
@@ -32,7 +35,7 @@ export default function MyTripsScreen() {
 
 	useEffect(() => {
 		loadMyTrips()
-	}, [])
+	}, [language])
 
 	const loadMyTrips = async () => {
 		try {
@@ -65,7 +68,7 @@ export default function MyTripsScreen() {
 	return (
 		<SafeAreaView style={styles.container} edges={['top']}>
 			<ScreenHeader
-				title="My trips"
+				title={t.myTrips}
 				onBack={() => router.replace('/home')}
 			/>
 
@@ -74,7 +77,7 @@ export default function MyTripsScreen() {
 					<ActivityIndicator
 						size="large"
 						color={palette.primary}
-						accessibilityLabel="Loading"
+						accessibilityLabel={t.loading}
 					/>
 				</View>
 			) : (
@@ -89,12 +92,14 @@ export default function MyTripsScreen() {
 								size={64}
 								color={palette.icon}
 							/>
-							<Text style={styles.emptyTitle}>No trips yet</Text>
+							<Text style={styles.emptyTitle}>
+								{t.trips.empty}
+							</Text>
 							<Text style={styles.emptyText}>
-								Trips you plan will show up here.
+								{t.trips.emptyText}
 							</Text>
 							<Button
-								title="Plan a trip"
+								title={t.planTrip}
 								size="large"
 								onPress={handlePlanNewTrip}
 							/>
@@ -124,39 +129,32 @@ export default function MyTripsScreen() {
 											color={ON_COLOR}
 											style={styles.dates}
 										>
-											{formatDateRange(
-												trip.startDate,
-												trip.endDate,
+											{t.trips.dates(
+												formatDateRange(
+													trip.startDate,
+													trip.endDate,
+												),
+												trip.endDate.slice(0, 4),
 											)}
-											, {trip.endDate.slice(0, 4)}
 										</IconText>
 										<View style={styles.facts}>
 											<IconText
 												icon="time-outline"
 												color={ON_COLOR}
 											>
-												{trip.totalDuration}{' '}
-												{trip.totalDuration === 1
-													? 'day'
-													: 'days'}
+												{t.days(trip.totalDuration)}
 											</IconText>
 											<IconText
 												icon="cash-outline"
 												color={ON_COLOR}
 											>
-												$
-												{trip.totalBudget.toLocaleString(
-													'en-US',
-												)}
+												{formatMoney(trip.totalBudget)}
 											</IconText>
 											<IconText
 												icon="location-outline"
 												color={ON_COLOR}
 											>
-												{trip.visitPlaceCounts || 0}{' '}
-												{trip.visitPlaceCounts === 1
-													? 'place'
-													: 'places'}
+												{t.places(trip.visitPlaceCounts || 0)}
 											</IconText>
 										</View>
 									</PhotoLabel>

@@ -1,6 +1,7 @@
 import Button from '@/components/ui/Button'
 import PhotoScreen from '@/components/ui/PhotoScreen'
 import RouteLine from '@/components/ui/RouteLine'
+import { useStrings } from '@/i18n'
 import { Logger } from '@/services/logger'
 import { markOnboardingCompleted } from '@/utils/onboarding'
 import { type Href, useRouter } from 'expo-router'
@@ -29,6 +30,7 @@ export default function OnboardingPage({
 	children,
 	next,
 }: OnboardingPageProps) {
+	const t = useStrings()
 	const router = useRouter()
 
 	const finish = async () => {
@@ -50,18 +52,29 @@ export default function OnboardingPage({
 				next ? (
 					<>
 						<Button
-							title="Next"
+							title={t.onboarding.next}
 							size="large"
 							onPress={() => router.replace(next)}
 						/>
-						<Button title="Skip" variant="ghost" onPress={finish} />
+						<Button
+							title={t.onboarding.skip}
+							variant="ghost"
+							onPress={finish}
+						/>
 					</>
 				) : (
-					<Button title="Get started" size="large" onPress={finish} />
+					<Button
+						title={t.onboarding.start}
+						size="large"
+						onPress={finish}
+					/>
 				)
 			}
 		>
-			<View accessible accessibilityLabel={`Page ${page} of ${PAGE_COUNT}`}>
+			<View
+				accessible
+				accessibilityLabel={t.onboarding.page(page, PAGE_COUNT)}
+			>
 				<RouteLine stops={PAGE_COUNT} reached={page - 1} />
 			</View>
 			<View

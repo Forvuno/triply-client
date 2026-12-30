@@ -11,6 +11,7 @@ const ENDPOINTS = {
 	TRIPS_OVERVIEW: `${API_CONFIG.SERVICE_BASE_URL.TRAVEL}/trips/upcoming`,
 	TRIP_DETAILS: `${API_CONFIG.SERVICE_BASE_URL.TRAVEL}/trips/:tripId`,
 	MY_TRIPS: `${API_CONFIG.SERVICE_BASE_URL.TRAVEL}/trips`,
+	TRANSLATIONS: `${API_CONFIG.SERVICE_BASE_URL.TRAVEL}/trips/translations`,
 }
 
 class TripService {
@@ -139,6 +140,24 @@ class TripService {
 		} catch (error) {
 			Logger.error('Get my trips error:', error)
 			throw error
+		}
+	}
+
+	// Has the server store the user's ongoing and upcoming trips in the current language.
+	// Not needed to show them: a trip opened before this finishes is translated on load.
+	async translateActiveTrips(): Promise<void> {
+		try {
+			const authHeader = await authService.getAuthHeader()
+			if (!authHeader) throw new Error('No auth token found')
+
+			await httpClient.post(
+				ENDPOINTS.TRANSLATIONS,
+				undefined,
+				authHeader,
+				300 * 1000,
+			)
+		} catch (error) {
+			Logger.error('Translate active trips error:', error)
 		}
 	}
 }

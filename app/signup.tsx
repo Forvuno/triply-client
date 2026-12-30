@@ -1,6 +1,7 @@
 import Button from '@/components/ui/Button'
 import PhotoScreen from '@/components/ui/PhotoScreen'
 import TextField from '@/components/ui/TextField'
+import { getErrorText, useStrings } from '@/i18n'
 import { authService } from '@/services/auth/service'
 import { ApiError } from '@/services/http-client'
 import { useRouter } from 'expo-router'
@@ -14,6 +15,7 @@ import {
 } from 'react-native'
 
 export default function SignupScreen() {
+	const t = useStrings()
 	const [email, setEmail] = useState('')
 	const [password, setPassword] = useState('')
 	const [confirmPassword, setConfirmPassword] = useState('')
@@ -30,17 +32,17 @@ export default function SignupScreen() {
 			!firstName ||
 			!lastName
 		) {
-			Alert.alert('Error', 'Please fill in all fields')
+			Alert.alert(t.error, t.auth.fillAll)
 			return false
 		}
 
 		if (password !== confirmPassword) {
-			Alert.alert('Error', 'Passwords do not match')
+			Alert.alert(t.error, t.auth.passwordsDiffer)
 			return false
 		}
 
 		if (password.length < 8) {
-			Alert.alert('Error', 'Password must be at least 8 characters long')
+			Alert.alert(t.error, t.auth.passwordShort)
 			return false
 		}
 
@@ -48,16 +50,13 @@ export default function SignupScreen() {
 		const passwordRegex =
 			/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/
 		if (!passwordRegex.test(password)) {
-			Alert.alert(
-				'Error',
-				'Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character',
-			)
+			Alert.alert(t.error, t.auth.passwordWeak)
 			return false
 		}
 
 		const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 		if (!emailRegex.test(email)) {
-			Alert.alert('Error', 'Please enter a valid email address')
+			Alert.alert(t.error, t.auth.invalidEmail)
 			return false
 		}
 
@@ -88,8 +87,8 @@ export default function SignupScreen() {
 		} catch (error: any) {
 			const apiError = error as ApiError
 			Alert.alert(
-				'Registration Failed',
-				apiError.message || 'An error occurred during registration',
+				t.auth.signupFailed,
+				getErrorText(apiError, t.auth.signupFailedText),
 			)
 		} finally {
 			setLoading(false)
@@ -101,11 +100,11 @@ export default function SignupScreen() {
 			style={styles.keyboardView}
 			behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
 		>
-			<PhotoScreen heroHeight={220} title="Create an account">
+			<PhotoScreen heroHeight={220} title={t.auth.createAnAccount}>
 				<View style={styles.content}>
 					<View style={styles.names}>
 						<TextField
-							label="First name"
+							label={t.auth.firstName}
 							containerStyle={styles.name}
 							value={firstName}
 							onChangeText={setFirstName}
@@ -116,7 +115,7 @@ export default function SignupScreen() {
 							returnKeyType="next"
 						/>
 						<TextField
-							label="Last name"
+							label={t.auth.lastName}
 							containerStyle={styles.name}
 							value={lastName}
 							onChangeText={setLastName}
@@ -128,7 +127,7 @@ export default function SignupScreen() {
 						/>
 					</View>
 					<TextField
-						label="Email"
+						label={t.auth.email}
 						value={email}
 						onChangeText={setEmail}
 						keyboardType="email-address"
@@ -139,8 +138,8 @@ export default function SignupScreen() {
 						returnKeyType="next"
 					/>
 					<TextField
-						label="Password"
-						hint="At least 8 characters, with an uppercase letter, a lowercase letter, a number and a special character."
+						label={t.auth.password}
+						hint={t.auth.passwordHint}
 						value={password}
 						onChangeText={setPassword}
 						secureTextEntry={true}
@@ -152,7 +151,7 @@ export default function SignupScreen() {
 						blurOnSubmit={false}
 					/>
 					<TextField
-						label="Confirm password"
+						label={t.auth.confirmPassword}
 						value={confirmPassword}
 						onChangeText={setConfirmPassword}
 						secureTextEntry={true}
@@ -165,13 +164,13 @@ export default function SignupScreen() {
 					/>
 
 					<Button
-						title="Create account"
+						title={t.auth.createAccount}
 						size="large"
 						loading={loading}
 						onPress={handleSignup}
 					/>
 					<Button
-						title="I already have an account"
+						title={t.auth.haveAccount}
 						variant="ghost"
 						onPress={() => router.back()}
 					/>

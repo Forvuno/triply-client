@@ -1,32 +1,37 @@
 import OnboardingPage from '@/components/OnboardingPage'
 import CityPhoto from '@/components/ui/CityPhoto'
 import { themedStyles } from '@/hooks/usePalette'
+import { formatMoney, useStrings } from '@/i18n'
 import React from 'react'
 import { Text, View } from 'react-native'
 
-const SAMPLE_CITIES = [
-	{ name: 'Rome', plan: '3 days, $900' },
-	{ name: 'Florence', plan: '2 days, $500' },
-	{ name: 'Venice', plan: '3 days, $1,000' },
+const SAMPLE_PLANS = [
+	{ days: 3, budget: 900 },
+	{ days: 2, budget: 500 },
+	{ days: 3, budget: 1000 },
 ]
 
 export default function OnboardingOne() {
 	const styles = useStyles()
+	const t = useStrings()
 	return (
 		<OnboardingPage
 			page={1}
 			city="Lisbon"
-			title="Pick your cities"
-			description="Put up to five cities in one trip, in the order you'll visit them."
+			title={t.onboarding.citiesTitle}
+			description={t.onboarding.citiesText}
 			next="/onboarding-2"
 		>
 			<View style={styles.cities}>
-				{SAMPLE_CITIES.map(({ name, plan }) => (
+				{t.onboarding.sampleCities.map((name, index) => (
 					<View key={name} style={styles.city}>
 						<CityPhoto city={name} style={styles.photo} />
 						<View>
 							<Text style={styles.name}>{name}</Text>
-							<Text style={styles.plan}>{plan}</Text>
+							<Text style={styles.plan}>
+								{t.days(SAMPLE_PLANS[index].days)},{' '}
+								{formatMoney(SAMPLE_PLANS[index].budget)}
+							</Text>
 						</View>
 					</View>
 				))}

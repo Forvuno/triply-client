@@ -16,7 +16,8 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.bekarasu.triply",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleLocalizations": ["en", "tr"]
       }
     },
     "android": {

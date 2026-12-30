@@ -1,4 +1,5 @@
 import { themedStyles, usePalette } from '@/hooks/usePalette'
+import { useStrings } from '@/i18n'
 import { Ionicons } from '@expo/vector-icons'
 import React from 'react'
 import { Text, TouchableOpacity, View } from 'react-native'
@@ -16,6 +17,7 @@ export default function ScreenHeader({
 }: ScreenHeaderProps) {
 	const palette = usePalette()
 	const styles = useStyles()
+	const t = useStrings()
 
 	return (
 		<View style={styles.header}>
@@ -23,7 +25,7 @@ export default function ScreenHeader({
 				style={styles.back}
 				onPress={onBack}
 				accessibilityRole="button"
-				accessibilityLabel="Back"
+				accessibilityLabel={t.back}
 			>
 				<Ionicons name="arrow-back" size={24} color={palette.text} />
 			</TouchableOpacity>

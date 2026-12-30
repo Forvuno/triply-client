@@ -1,6 +1,7 @@
 import CityTile from '@/components/CityTile'
 import { SCREEN_PADDING } from '@/components/ui/PhotoScreen'
 import { themedStyles } from '@/hooks/usePalette'
+import { useStrings } from '@/i18n'
 import { City } from '@/services/city/types'
 import React from 'react'
 import { ScrollView, Text, View } from 'react-native'
@@ -34,6 +35,7 @@ export default function PopularCities({
 	onCitySelect,
 }: PopularCitiesProps) {
 	const styles = useStyles()
+	const t = useStrings()
 	// Only show popular destinations when not searching or when search returns no results
 	const shouldShow =
 		popularCities.length > 0 &&
@@ -47,7 +49,7 @@ export default function PopularCities({
 	return (
 		<View>
 			<Text style={styles.sectionTitle} accessibilityRole="header">
-				Popular destinations
+				{t.popularDestinations}
 			</Text>
 			<ScrollView
 				horizontal

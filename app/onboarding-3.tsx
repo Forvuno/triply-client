@@ -1,5 +1,6 @@
 import OnboardingPage from '@/components/OnboardingPage'
 import { DayCard } from '@/components/trip/DayCard'
+import { useStrings } from '@/i18n'
 import { DayItinerary } from '@/services/trip/types'
 import React from 'react'
 
@@ -42,12 +43,13 @@ const SAMPLE_DAYS = [
 ]
 
 export default function OnboardingThree() {
+	const t = useStrings()
 	return (
 		<OnboardingPage
 			page={3}
 			city="Tokyo"
-			title="Know what each day holds"
-			description="See how far you'll walk, how long it takes and the forecast when there is one. Every day is on the map too."
+			title={t.onboarding.daysTitle}
+			description={t.onboarding.daysText}
 		>
 			{SAMPLE_DAYS.map((day) => (
 				<DayCard

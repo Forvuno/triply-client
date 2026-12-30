@@ -1,6 +1,7 @@
 import Button from '@/components/ui/Button'
 import PhotoScreen from '@/components/ui/PhotoScreen'
 import TextField from '@/components/ui/TextField'
+import { getErrorText, useStrings } from '@/i18n'
 import { authService } from '@/services/auth/service'
 import { ApiError } from '@/services/http-client'
 import { Logger } from '@/services/logger'
@@ -14,6 +15,7 @@ import {
 } from 'react-native'
 
 export default function VerifyOtpScreen() {
+	const t = useStrings()
 	const [otpCode, setOtpCode] = useState('')
 	const [loading, setLoading] = useState(false)
 	const [resendLoading, setResendLoading] = useState(false)
@@ -50,15 +52,12 @@ export default function VerifyOtpScreen() {
 
 	const handleVerifyOtp = async () => {
 		if (!otpCode || otpCode.length !== 6) {
-			Alert.alert('Error', 'Please enter a valid 6-digit OTP code')
+			Alert.alert(t.error, t.otp.invalidCode)
 			return
 		}
 
 		if (!otpToken) {
-			Alert.alert(
-				'Error',
-				'Missing OTP token. Please try registration again.',
-			)
+			Alert.alert(t.error, t.otp.missingToken)
 			return
 		}
 
@@ -74,8 +73,8 @@ export default function VerifyOtpScreen() {
 			Logger.error('OTP verification error:', error)
 			const apiError = error as ApiError
 			Alert.alert(
-				'Verification Failed',
-				apiError.message || 'Invalid OTP code. Please try again.',
+				t.otp.verifyFailed,
+				getErrorText(apiError, t.otp.verifyFailedText),
 			)
 		} finally {
 			setLoading(false)
@@ -84,17 +83,14 @@ export default function VerifyOtpScreen() {
 
 	const handleResendOtp = async () => {
 		if (!email) {
-			Alert.alert(
-				'Error',
-				'Email not found. Please try registration again.',
-			)
+			Alert.alert(t.error, t.otp.missingEmail)
 			return
 		}
 
 		setResendLoading(true)
 		try {
 			await authService.resendOtp(email)
-			Alert.alert('Success', 'OTP has been resent to your email')
+			Alert.alert(t.otp.resent, t.otp.resentText)
 
 			// Reset timer
 			setTimer(60)
@@ -114,8 +110,8 @@ export default function VerifyOtpScreen() {
 		} catch (error: any) {
 			const apiError = error as ApiError
 			Alert.alert(
-				'Resend Failed',
-				apiError.message || 'Failed to resend OTP. Please try again.',
+				t.otp.resendFailed,
+				getErrorText(apiError, t.otp.resendFailedText),
 			)
 		} finally {
 			setResendLoading(false)
@@ -131,13 +127,13 @@ export default function VerifyOtpScreen() {
 	return (
 		<PhotoScreen
 			heroHeight={240}
-			title="Check your email"
-			subtitle={`We sent a 6-digit code to ${email}.`}
+			title={t.otp.title}
+			subtitle={t.otp.subtitle(email)}
 		>
 			<View style={styles.content}>
 				<TextField
 					ref={otpInputRef}
-					label="Code"
+					label={t.otp.code}
 					style={styles.code}
 					value={otpCode}
 					onChangeText={(text) => {
@@ -154,7 +150,7 @@ export default function VerifyOtpScreen() {
 				/>
 
 				<Button
-					title="Verify"
+					title={t.otp.verify}
 					size="large"
 					loading={loading}
 					onPress={handleVerifyOtp}
@@ -162,8 +158,8 @@ export default function VerifyOtpScreen() {
 				<Button
 					title={
 						canResend
-							? 'Send a new code'
-							: `Send a new code in ${formatTime(timer)}`
+							? t.otp.resend
+							: t.otp.resendIn(formatTime(timer))
 					}
 					variant="ghost"
 					disabled={!canResend}
@@ -171,7 +167,7 @@ export default function VerifyOtpScreen() {
 					onPress={handleResendOtp}
 				/>
 				<Button
-					title="Back to sign up"
+					title={t.otp.backToSignup}
 					variant="ghost"
 					onPress={() => router.back()}
 				/>

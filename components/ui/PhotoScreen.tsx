@@ -2,6 +2,7 @@ import CityPhoto, { PhotoLabel } from '@/components/ui/CityPhoto'
 import ScreenHeader from '@/components/ui/ScreenHeader'
 import { ON_COLOR } from '@/constants/Colors'
 import { themedStyles, usePalette } from '@/hooks/usePalette'
+import { useStrings } from '@/i18n'
 import { Ionicons } from '@expo/vector-icons'
 import { LinearGradient } from 'expo-linear-gradient'
 import { Stack } from 'expo-router'
@@ -59,6 +60,7 @@ export default function PhotoScreen({
 }: PhotoScreenProps) {
 	const palette = usePalette()
 	const styles = useStyles()
+	const t = useStrings()
 	const insets = useSafeAreaInsets()
 	const screenInset = useTopInset()
 	const topInset = inModal ? insets.top : screenInset
@@ -105,7 +107,7 @@ export default function PhotoScreen({
 								style={styles.back}
 								onPress={onBack}
 								accessibilityRole="button"
-								accessibilityLabel="Back"
+								accessibilityLabel={t.back}
 							>
 								<Ionicons
 									name="arrow-back"

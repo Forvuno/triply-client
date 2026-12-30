@@ -1,6 +1,7 @@
 import IconText from '@/components/ui/IconText'
 import { getDayColor } from '@/constants/Colors'
 import { themedStyles, usePalette } from '@/hooks/usePalette'
+import { getLocale, useStrings } from '@/i18n'
 import { DayItinerary } from '@/services/trip/types'
 import { formatRouteDistance, formatRouteDuration } from '@/utils/route'
 import { Ionicons } from '@expo/vector-icons'
@@ -19,7 +20,7 @@ function formatDate(date: Date): string {
 		month: 'short',
 		day: 'numeric',
 	}
-	return date.toLocaleDateString('en-US', options)
+	return date.toLocaleDateString(getLocale(), options)
 }
 
 function getWeatherIcon(
@@ -40,9 +41,6 @@ function getWeatherIcon(
 		return 'rainy-outline'
 	return 'partly-sunny-outline'
 }
-
-const count = (total: number, noun: string) =>
-	`${total} ${noun}${total === 1 ? '' : 's'}`
 
 interface StopProps {
 	number: number
@@ -106,6 +104,7 @@ export function DayCard({
 }: DayCardProps) {
 	const palette = usePalette()
 	const styles = useStyles()
+	const t = useStrings()
 	const [expanded, setExpanded] = useState(isFirst)
 	const { day, places, foodPlaces, timeSummary, route, weather } =
 		dayItinerary
@@ -127,24 +126,29 @@ export function DayCard({
 							style={[styles.dayDot, { backgroundColor: color }]}
 						/>
 						<Text style={styles.dayText}>
-							Day {day}, {formatDate(new Date(dayDate))}
+							{t.day(day)}, {formatDate(new Date(dayDate))}
 						</Text>
 					</View>
 					<IconText icon="location-outline">
-						{count(places.length, 'place')}
+						{t.places(places.length)}
 						{foodPlaces.length > 0 &&
-							`, ${count(foodPlaces.length, 'restaurant')}`}
+							`, ${t.restaurants(foodPlaces.length)}`}
 					</IconText>
 					{timeSummary && (
 						<IconText icon="time-outline">
-							{formatRouteDuration(timeSummary.totalMinutes * 60)}{' '}
-							in total
+							{t.trip.totalTime(
+								formatRouteDuration(
+									timeSummary.totalMinutes * 60,
+								),
+							)}
 						</IconText>
 					)}
 					{route && (
 						<IconText icon="walk-outline">
-							{formatRouteDistance(route.distanceMeters)} on foot,{' '}
-							{formatRouteDuration(route.durationSeconds)}
+							{t.trip.onFoot(
+								formatRouteDistance(route.distanceMeters),
+								formatRouteDuration(route.durationSeconds),
+							)}
 							{route.source === 'google' && ' (Google Maps)'}
 						</IconText>
 					)}
@@ -156,7 +160,10 @@ export function DayCard({
 								name={getWeatherIcon(weather.dayPhrase)}
 								size={18}
 								color={palette.text}
-								accessibilityLabel={weather.dayPhrase}
+								accessibilityLabel={
+									t.trip.weather[weather.dayPhrase] ??
+									weather.dayPhrase
+								}
 							/>
 							<Text style={styles.temperature}>
 								{Math.round(weather.temperature.minC)}–
@@ -165,12 +172,14 @@ export function DayCard({
 						</View>
 						{weather.precipitationProbability != null && (
 							<IconText icon="water-outline">
-								{weather.precipitationProbability}% rain
+								{t.trip.rain(weather.precipitationProbability)}
 							</IconText>
 						)}
 					</View>
 				) : (
-					<Text style={styles.secondaryText}>No forecast</Text>
+					<Text style={styles.secondaryText}>
+						{t.trip.noForecast}
+					</Text>
 				)}
 				<Ionicons
 					name={expanded ? 'chevron-up' : 'chevron-down'}
@@ -183,7 +192,9 @@ export function DayCard({
 				<View style={styles.section}>
 					<View style={styles.sectionHeader}>
 						<Ionicons name="location" size={20} color={color} />
-						<Text style={styles.sectionTitle}>Places to visit</Text>
+						<Text style={styles.sectionTitle}>
+							{t.trip.placesToVisit}
+						</Text>
 					</View>
 					{places.map((place, index) => (
 						<Stop
@@ -198,19 +209,38 @@ export function DayCard({
 									icon: 'walk-outline',
 									text:
 										place.travelFromPrevious &&
-										`${formatRouteDuration(place.travelFromPrevious.durationSeconds)} walk from stop ${index} (${formatRouteDistance(place.travelFromPrevious.distanceMeters)})`,
+										t.trip.walkFrom(
+											formatRouteDuration(
+												place.travelFromPrevious
+													.durationSeconds,
+											),
+											index,
+											formatRouteDistance(
+												place.travelFromPrevious
+													.distanceMeters,
+											),
+										),
 								},
 								{
 									icon: 'time-outline',
 									text:
 										place.visitDurationMinutes != null &&
-										`${formatRouteDuration(place.visitDurationMinutes * 60)} visit`,
+										t.trip.visit(
+											formatRouteDuration(
+												place.visitDurationMinutes * 60,
+											),
+										),
 								},
 								{
 									icon: 'play-skip-forward-outline',
 									text:
 										place.timeSavedIfSkippedMinutes != null &&
-										`Skip and save about ${formatRouteDuration(place.timeSavedIfSkippedMinutes * 60)}`,
+										t.trip.skip(
+											formatRouteDuration(
+												place.timeSavedIfSkippedMinutes *
+													60,
+											),
+										),
 								},
 							]}
 						/>
@@ -222,7 +252,9 @@ export function DayCard({
 				<View style={styles.section}>
 					<View style={styles.sectionHeader}>
 						<Ionicons name="restaurant" size={20} color={color} />
-						<Text style={styles.sectionTitle}>Where to eat</Text>
+						<Text style={styles.sectionTitle}>
+							{t.trip.whereToEat}
+						</Text>
 					</View>
 					{foodPlaces.map((foodPlace, index) => (
 						<Stop

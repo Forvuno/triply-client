@@ -1,4 +1,5 @@
 import { BRAND_DARK, ON_COLOR } from '@/constants/Colors'
+import { languageReady, useStrings } from '@/i18n'
 import { authService } from '@/services/auth/service'
 import { isOnboardingCompleted } from '@/utils/onboarding'
 import { useRouter } from 'expo-router'
@@ -7,12 +8,15 @@ import { ActivityIndicator, StyleSheet, Text } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 export default function Index() {
+	const t = useStrings()
 	const router = useRouter()
 	const [isLoading, setIsLoading] = useState(true)
 
 	useEffect(() => {
 		const checkAppState = async () => {
 			try {
+				await languageReady
+
 				// First check if user is authenticated
 				const isAuth = await authService.isAuthenticated()
 				if (isAuth) {
@@ -44,7 +48,7 @@ export default function Index() {
 				<Text style={styles.wordmark}>Triply</Text>
 				<ActivityIndicator
 					color={ON_COLOR}
-					accessibilityLabel="Loading"
+					accessibilityLabel={t.loading}
 				/>
 			</SafeAreaView>
 		)

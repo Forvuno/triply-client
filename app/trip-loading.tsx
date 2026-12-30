@@ -2,6 +2,7 @@ import Button from '@/components/ui/Button';
 import PhotoScreen from '@/components/ui/PhotoScreen';
 import RouteLine from '@/components/ui/RouteLine';
 import { themedStyles, usePalette } from '@/hooks/usePalette';
+import { getErrorText, getStrings, useStrings } from '@/i18n';
 import { Logger } from '@/services/logger';
 import { formatDateOnly } from '@/utils/date';
 import { useRouter } from 'expo-router';
@@ -44,17 +45,13 @@ if (NotificationsModule) {
 	})
 }
 
-const loadingSteps = [
-	{ icon: '✈️', title: 'Planning the route' },
-	{ icon: '🗺️', title: 'Choosing places to visit' },
-	{ icon: '🍽️', title: 'Finding places to eat' },
-	{ icon: '🎯', title: 'Matching your interests' },
-	{ icon: '✨', title: 'Putting the days together' },
-]
+// The texts are in t.planning.steps, in the same order
+const STEP_ICONS = ['✈️', '🗺️', '🍽️', '🎯', '✨']
 
 export default function TripLoadingScreen() {
 	const palette = usePalette()
 	const styles = useStyles()
+	const t = useStrings()
 	const [currentStep, setCurrentStep] = useState(0)
 	const [fadeAnim] = useState(new Animated.Value(0))
 	const [notificationsEnabled, setNotificationsEnabled] = useState(false)
@@ -69,15 +66,15 @@ export default function TripLoadingScreen() {
 
 	const handleCancel = () => {
 		Alert.alert(
-			'Cancel Trip Creation',
-			'Are you sure you want to cancel? Your progress will be lost.',
+			t.planning.cancel,
+			t.planning.cancelText,
 			[
 				{
-					text: 'Continue',
+					text: t.planning.continue,
 					style: 'cancel',
 				},
 				{
-					text: 'Cancel Trip',
+					text: t.planning.cancelTrip,
 					style: 'destructive',
 					onPress: () => {
 						if (abortControllerRef.current) {
@@ -121,8 +118,8 @@ export default function TripLoadingScreen() {
 
 				if (status !== 'granted') {
 					Alert.alert(
-						'Stay Updated',
-						"We'll notify you when your personalized trip is ready, even if you switch to another app.",
+						getStrings().planning.notifications,
+						getStrings().planning.notificationsText,
 					)
 				}
 			}
@@ -214,8 +211,8 @@ export default function TripLoadingScreen() {
 							await NotificationsModule.scheduleNotificationAsync(
 								{
 									content: {
-										title: 'Your Trip is Ready!',
-										body: 'Your personalized trip has been created. Tap to view details.',
+										title: getStrings().planning.ready,
+										body: getStrings().planning.readyText,
 										data: { screen: 'trip-details' },
 									},
 									trigger: null,
@@ -275,8 +272,8 @@ export default function TripLoadingScreen() {
 					Logger.log('App is in background, showing notification')
 					await NotificationsModule.scheduleNotificationAsync({
 						content: {
-							title: 'Your Trip is Ready!',
-							body: 'Your personalized trip has been created. Tap to view details.',
+							title: getStrings().planning.ready,
+							body: getStrings().planning.readyText,
 							data: { screen: 'trip-details' },
 						},
 						trigger: null,
@@ -335,11 +332,11 @@ export default function TripLoadingScreen() {
 						'Polling timed out. Redirecting to my trips.',
 					)
 					Alert.alert(
-						'Trip May Still Be Processing',
-						'Your trip is taking longer than expected. Check My Trips shortly.',
+						getStrings().planning.slow,
+						getStrings().planning.slowText,
 						[
 							{
-								text: 'Go to My Trips',
+								text: getStrings().planning.goToTrips,
 								onPress: () =>
 									router.replace('/my-trips'),
 							},
@@ -350,14 +347,15 @@ export default function TripLoadingScreen() {
 
 				Logger.error('Error creating trip:', error)
 
-				const errorMessage =
-					error?.response?.data?.message ||
-					error?.message ||
-					'Failed to create trip. Please try again.'
+				const strings = getStrings()
+				const errorMessage = getErrorText(
+					error ?? {},
+					strings.planning.failedText,
+				)
 
-				Alert.alert('Trip Creation Failed', errorMessage, [
+				Alert.alert(strings.planning.failed, errorMessage, [
 					{
-						text: 'OK',
+						text: strings.ok,
 						onPress: () => router.replace('/create-trip'),
 					},
 				])
@@ -383,7 +381,7 @@ export default function TripLoadingScreen() {
 
 		const interval = setInterval(() => {
 			setCurrentStep((prev) => {
-				if (prev < loadingSteps.length - 1) {
+				if (prev < STEP_ICONS.length - 1) {
 					return prev + 1
 				}
 				return prev
@@ -416,30 +414,26 @@ export default function TripLoadingScreen() {
 			city={city?.name}
 			imageUrl={city?.imageUrl}
 			heroHeight={440}
-			title={
-				selectedCities.length > 0
-					? `Planning ${selectedCities.map((sc) => sc.city.name).join(', ')}`
-					: 'Planning your trip'
-			}
+			title={t.planning.title(
+				selectedCities.map((sc) => sc.city.name).join(', '),
+			)}
 			footer={
-				<Button title="Cancel" variant="ghost" onPress={handleCancel} />
+				<Button title={t.cancel} variant="ghost" onPress={handleCancel} />
 			}
 		>
-			<RouteLine stops={loadingSteps.length} reached={currentStep} />
+			<RouteLine stops={STEP_ICONS.length} reached={currentStep} />
 			<Animated.View style={[styles.step, { opacity: fadeAnim }]}>
-				<Text style={styles.stepIcon}>
-					{loadingSteps[currentStep].icon}
-				</Text>
+				<Text style={styles.stepIcon}>{STEP_ICONS[currentStep]}</Text>
 				<Text style={styles.stepText} accessibilityLiveRegion="polite">
-					{loadingSteps[currentStep].title}
+					{t.planning.steps[currentStep]}
 				</Text>
 				<ActivityIndicator color={palette.primary} />
 			</Animated.View>
 			<Text style={styles.tip}>
-				This can take a few minutes.{' '}
+				{t.planning.wait}{' '}
 				{NotificationsModule && notificationsEnabled
-					? "You can switch apps, we'll send a notification when your trip is ready."
-					: 'You can switch apps and come back when your trip is ready.'}
+					? t.planning.waitNotified
+					: t.planning.waitUnnotified}
 			</Text>
 		</PhotoScreen>
 	)

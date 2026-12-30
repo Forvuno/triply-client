@@ -1,3 +1,4 @@
+import { getStrings } from '@/i18n'
 import { Alert } from 'react-native'
 import { API_CONFIG } from '../api-config'
 import { authService } from '../auth/service'
@@ -22,7 +23,8 @@ class RecommendationService {
 			return response.data || []
 		} catch (error) {
 			Logger.error('Recommendation criteria error:', error)
-			Alert.alert('Error', 'Failed to fetch recommendation criterias.')
+			const t = getStrings()
+			Alert.alert(t.error, t.criteria.loadFailed)
 			return []
 		}
 	}

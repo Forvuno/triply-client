@@ -1,3 +1,5 @@
+import { getLocale, getStrings } from '@/i18n'
+
 export interface RouteCoordinate {
 	latitude: number
 	longitude: number
@@ -55,7 +57,11 @@ export const decodePolyline = (
 
 export const formatRouteDistance = (meters: number) => {
 	if (meters < 1000) return `${Math.round(meters)} m`
-	return `${(meters / 1000).toFixed(1)} km`
+	const kilometers = (meters / 1000).toLocaleString(getLocale(), {
+		minimumFractionDigits: 1,
+		maximumFractionDigits: 1,
+	})
+	return `${kilometers} km`
 }
 
 export const formatRouteDuration = (seconds: number) => {
@@ -63,6 +69,9 @@ export const formatRouteDuration = (seconds: number) => {
 	const hours = Math.floor(totalMinutes / 60)
 	const minutes = totalMinutes % 60
 
-	if (hours === 0) return `${minutes} min`
-	return minutes === 0 ? `${hours} h` : `${hours} h ${minutes} min`
+	const t = getStrings()
+	if (hours === 0) return t.minutes(minutes)
+	return minutes === 0
+		? t.hours(hours)
+		: `${t.hours(hours)} ${t.minutes(minutes)}`
 }
