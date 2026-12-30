@@ -235,7 +235,8 @@ export default function CreateTripScreen() {
 		const newCityWithCriteria: CityWithCriteria = {
 			city,
 			data: {
-				budget: parseFloat(data.budget) || 0,
+				// Budgets are stored in whole dollars
+				budget: Math.round(parseFloat(data.budget)) || 0,
 				duration: parseInt(data.duration) || 1,
 				criterias: data.criterias,
 			},
