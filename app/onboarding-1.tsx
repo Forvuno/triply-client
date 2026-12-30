@@ -1,10 +1,8 @@
 import OnboardingPage from '@/components/OnboardingPage'
 import CityPhoto from '@/components/ui/CityPhoto'
-import Colors from '@/constants/Colors'
+import { themedStyles } from '@/hooks/usePalette'
 import React from 'react'
-import { StyleSheet, Text, View } from 'react-native'
-
-const palette = Colors.light
+import { Text, View } from 'react-native'
 
 const SAMPLE_CITIES = [
 	{ name: 'Rome', plan: '3 days, $900' },
@@ -13,6 +11,7 @@ const SAMPLE_CITIES = [
 ]
 
 export default function OnboardingOne() {
+	const styles = useStyles()
 	return (
 		<OnboardingPage
 			page={1}
@@ -36,7 +35,7 @@ export default function OnboardingOne() {
 	)
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((palette) => ({
 	cities: {
 		gap: 12,
 	},
@@ -66,4 +65,4 @@ const styles = StyleSheet.create({
 		lineHeight: 20,
 		color: palette.icon,
 	},
-})
+}))

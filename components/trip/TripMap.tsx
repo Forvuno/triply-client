@@ -1,8 +1,9 @@
 import { getDayColor } from '@/constants/Colors'
+import { themedStyles, useTheme } from '@/hooks/usePalette'
 import { CityItinerary, Place } from '@/services/trip/types'
 import { decodePolyline, RouteCoordinate } from '@/utils/route'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { Platform, StyleSheet, Text, View } from 'react-native'
+import { Platform, Text, View } from 'react-native'
 import MapView, { Marker, Polyline, Region } from 'react-native-maps'
 
 interface TripMapProps {
@@ -108,6 +109,8 @@ export function TripMap({
 	selectedDayIndex,
 	selectedCityIndex,
 }: TripMapProps) {
+	const styles = useStyles()
+	const theme = useTheme()
 	const [mapHasError, setMapHasError] = useState(false)
 	const mapReadyRef = useRef(false)
 
@@ -230,6 +233,7 @@ export function TripMap({
 				<MapErrorBoundary onMapRenderError={() => setMapHasError(true)}>
 					<MapView
 						style={styles.map}
+						userInterfaceStyle={theme}
 						initialRegion={region}
 						region={region}
 						scrollEnabled={true}
@@ -294,7 +298,7 @@ export function TripMap({
 	)
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((palette) => ({
 	container: {
 		marginBottom: 16,
 		borderRadius: 20,
@@ -323,7 +327,7 @@ const styles = StyleSheet.create({
 	},
 	noMapContainer: {
 		marginBottom: 16,
-		backgroundColor: '#f8f9fa',
+		backgroundColor: palette.backgroundSecondary,
 		borderRadius: 16,
 		padding: 24,
 		alignItems: 'center',
@@ -332,12 +336,12 @@ const styles = StyleSheet.create({
 	noMapText: {
 		fontSize: 14,
 		fontWeight: '500',
-		color: '#6b7280',
+		color: palette.icon,
 		textAlign: 'center',
 	},
 	mapErrorContainer: {
 		marginBottom: 16,
-		backgroundColor: '#e5e7eb',
+		backgroundColor: palette.secondary,
 		borderRadius: 16,
 		padding: 24,
 		alignItems: 'center',
@@ -346,7 +350,7 @@ const styles = StyleSheet.create({
 	mapErrorText: {
 		fontSize: 15,
 		fontWeight: '500',
-		color: '#111111',
+		color: palette.text,
 		textAlign: 'center',
 	},
 	markerContainer: {
@@ -363,4 +367,4 @@ const styles = StyleSheet.create({
 		fontWeight: '700',
 		color: '#1f2937',
 	},
-})
+}))

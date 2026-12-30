@@ -1,6 +1,7 @@
 import CityPhoto, { PhotoLabel } from '@/components/ui/CityPhoto'
 import ScreenHeader from '@/components/ui/ScreenHeader'
-import Colors from '@/constants/Colors'
+import { ON_COLOR } from '@/constants/Colors'
+import { themedStyles, usePalette } from '@/hooks/usePalette'
 import { Ionicons } from '@expo/vector-icons'
 import { LinearGradient } from 'expo-linear-gradient'
 import { Stack } from 'expo-router'
@@ -10,14 +11,12 @@ import {
 	Platform,
 	Pressable,
 	ScrollView,
-	StyleSheet,
 	Text,
 	TouchableOpacity,
 	View,
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-const palette = Colors.light
 export const SCREEN_PADDING = 20
 
 interface PhotoScreenProps {
@@ -58,11 +57,13 @@ export default function PhotoScreen({
 	inModal = false,
 	children,
 }: PhotoScreenProps) {
+	const palette = usePalette()
+	const styles = useStyles()
 	const insets = useSafeAreaInsets()
 	const screenInset = useTopInset()
 	const topInset = inModal ? insets.top : screenInset
 	const [heroPassed, setHeroPassed] = useState(false)
-	const statusBarStyle = heroPassed ? 'dark' : 'light'
+	const statusBarStyle = heroPassed ? 'auto' : 'light'
 
 	return (
 		<View style={styles.container}>
@@ -156,7 +157,7 @@ export default function PhotoScreen({
 	)
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((palette) => ({
 	container: {
 		flex: 1,
 		backgroundColor: palette.backgroundSecondary,
@@ -179,7 +180,7 @@ const styles = StyleSheet.create({
 		fontSize: 22,
 		fontWeight: '800',
 		letterSpacing: -0.5,
-		color: palette.background,
+		color: ON_COLOR,
 	},
 	back: {
 		width: 44,
@@ -203,14 +204,14 @@ const styles = StyleSheet.create({
 		lineHeight: 44,
 		fontWeight: '800',
 		letterSpacing: -1,
-		color: palette.background,
+		color: ON_COLOR,
 	},
 	subtitle: {
 		marginTop: 8,
 		fontSize: 16,
 		lineHeight: 22,
 		fontWeight: '500',
-		color: palette.background,
+		color: ON_COLOR,
 	},
 	content: {
 		paddingHorizontal: SCREEN_PADDING,
@@ -230,4 +231,4 @@ const styles = StyleSheet.create({
 		right: 0,
 		backgroundColor: palette.backgroundSecondary,
 	},
-})
+}))

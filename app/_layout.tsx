@@ -2,6 +2,7 @@
 import '@/devTools/install'
 import Colors from '@/constants/Colors'
 import { devTools } from '@/devTools/flag'
+import { usePalette } from '@/hooks/usePalette'
 import { ENV_CONFIG } from '@/utils/env-config'
 import { ForvunoProvider } from '@forvuno/sdk'
 import { DevTools, type Environment } from '@forvuno/sdk/devtools'
@@ -49,7 +50,9 @@ if (!textInput.defaultProps.placeholderTextColor) {
 }
 
 export default function RootLayout() {
-	const colorScheme = useColorScheme()
+	const navigationTheme =
+		useColorScheme() === 'dark' ? DarkTheme : DefaultTheme
+	const palette = usePalette()
 	// The bubble takes its place from the window size, which is 0 in web's static HTML.
 	const isHydrated = useSyncExternalStore(
 		noSubscription,
@@ -76,16 +79,19 @@ export default function RootLayout() {
 						<SafeAreaView
 							style={[
 								styles.flex,
+								{ backgroundColor: palette.backgroundSecondary },
 								Platform.OS === 'android' && styles.androidInset,
 							]}
 							edges={safeAreaEdges}
 						>
 							<ThemeProvider
-								value={
-									colorScheme === 'dark'
-										? DarkTheme
-										: DefaultTheme
-								}
+								value={{
+									...navigationTheme,
+									colors: {
+										...navigationTheme.colors,
+										background: palette.backgroundSecondary,
+									},
+								}}
 							>
 								<Stack
 									screenOptions={{
@@ -104,7 +110,7 @@ export default function RootLayout() {
 									<Stack.Screen name="trip-details" />
 									<Stack.Screen name="+not-found" />
 								</Stack>
-								<StatusBar style="dark" />
+								<StatusBar style="auto" />
 							</ThemeProvider>
 						</SafeAreaView>
 					</TripProvider>

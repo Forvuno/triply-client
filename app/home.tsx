@@ -5,8 +5,8 @@ import PhotoScreen, {
 	SCREEN_PADDING,
 	useTopInset,
 } from '@/components/ui/PhotoScreen'
-import Colors from '@/constants/Colors'
 import { useTripContext } from '@/contexts/TripContext'
+import { themedStyles, usePalette } from '@/hooks/usePalette'
 import { authService } from '@/services/auth/service'
 import { cityService } from '@/services/city/service'
 import { City } from '@/services/city/types'
@@ -30,7 +30,6 @@ import {
 	View,
 } from 'react-native'
 
-const palette = Colors.light
 const GRID_GAP = 12
 
 const formatCountdown = (startDate: string) => {
@@ -56,6 +55,8 @@ const formatTripFacts = (trip: TripOverview) => {
 }
 
 export default function HomeScreen() {
+	const palette = usePalette()
+	const styles = useStyles()
 	const [profile, setProfile] = useState<Profile | null>(null)
 	const [loading, setLoading] = useState(true)
 	const [showProfileMenu, setShowProfileMenu] = useState(false)
@@ -354,7 +355,7 @@ export default function HomeScreen() {
 	)
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((palette) => ({
 	container: {
 		flex: 1,
 		backgroundColor: palette.backgroundSecondary,
@@ -470,4 +471,4 @@ const styles = StyleSheet.create({
 		gap: 12,
 		marginTop: 12,
 	},
-})
+}))

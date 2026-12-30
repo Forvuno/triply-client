@@ -1,12 +1,11 @@
 import IconText from '@/components/ui/IconText'
-import Colors, { getDayColor } from '@/constants/Colors'
+import { getDayColor } from '@/constants/Colors'
+import { themedStyles, usePalette } from '@/hooks/usePalette'
 import { DayItinerary } from '@/services/trip/types'
 import { formatRouteDistance, formatRouteDuration } from '@/utils/route'
 import { Ionicons } from '@expo/vector-icons'
 import React, { useState } from 'react'
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-
-const palette = Colors.light
+import { Text, TouchableOpacity, View } from 'react-native'
 
 interface DayCardProps {
 	dayItinerary: DayItinerary
@@ -65,6 +64,8 @@ function Stop({
 	details,
 	isLast,
 }: StopProps) {
+	const palette = usePalette()
+	const styles = useStyles()
 	return (
 		<View style={styles.stop}>
 			<View style={styles.stopRail}>
@@ -103,6 +104,8 @@ export function DayCard({
 	dayDate,
 	isFirst = false,
 }: DayCardProps) {
+	const palette = usePalette()
+	const styles = useStyles()
 	const [expanded, setExpanded] = useState(isFirst)
 	const { day, places, foodPlaces, timeSummary, route, weather } =
 		dayItinerary
@@ -247,7 +250,7 @@ export function DayCard({
 	)
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((palette) => ({
 	container: {
 		marginBottom: 12,
 		borderRadius: 20,
@@ -359,4 +362,4 @@ const styles = StyleSheet.create({
 	stopDetail: {
 		fontWeight: '500',
 	},
-})
+}))

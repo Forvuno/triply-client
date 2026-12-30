@@ -1,7 +1,6 @@
-import Colors from '@/constants/Colors'
+import { themedStyles } from '@/hooks/usePalette'
 import React from 'react'
 import {
-	StyleSheet,
 	Text,
 	TextInput,
 	type TextInputInstance,
@@ -9,8 +8,6 @@ import {
 	View,
 	type ViewStyle,
 } from 'react-native'
-
-const palette = Colors.light
 
 interface TextFieldProps extends TextInputProps {
 	label: string
@@ -26,6 +23,7 @@ export default function TextField({
 	style,
 	...inputProps
 }: TextFieldProps) {
+	const styles = useStyles()
 	return (
 		<View style={containerStyle}>
 			<Text style={styles.label}>{label}</Text>
@@ -39,7 +37,7 @@ export default function TextField({
 	)
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((palette) => ({
 	label: {
 		marginBottom: 8,
 		fontSize: 16,
@@ -63,4 +61,4 @@ const styles = StyleSheet.create({
 		lineHeight: 20,
 		color: palette.icon,
 	},
-})
+}))

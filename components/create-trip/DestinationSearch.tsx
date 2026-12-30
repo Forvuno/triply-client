@@ -1,18 +1,15 @@
 import CityPhoto from '@/components/ui/CityPhoto'
 import SearchBar from '@/components/ui/SearchBar'
-import Colors from '@/constants/Colors'
+import { themedStyles, usePalette } from '@/hooks/usePalette'
 import { City } from '@/services/city/types'
 import { Ionicons } from '@expo/vector-icons'
 import React from 'react'
 import {
 	ActivityIndicator,
-	StyleSheet,
 	Text,
 	TouchableOpacity,
 	View,
 } from 'react-native'
-
-const palette = Colors.light
 
 interface CityWithCriteria {
 	city: City
@@ -44,6 +41,8 @@ export default function DestinationSearch({
 	selectedCities,
 	onCitySelect,
 }: DestinationSearchProps) {
+	const palette = usePalette()
+	const styles = useStyles()
 	return (
 		<View>
 			<SearchBar
@@ -113,7 +112,7 @@ export default function DestinationSearch({
 	)
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((palette) => ({
 	searchBar: {
 		borderColor: palette.icon,
 		backgroundColor: palette.background,
@@ -149,4 +148,4 @@ const styles = StyleSheet.create({
 	noResults: {
 		marginTop: 16,
 	},
-})
+}))

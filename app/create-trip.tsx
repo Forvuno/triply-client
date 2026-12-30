@@ -1,6 +1,6 @@
 import { SCREEN_PADDING } from '@/components/ui/PhotoScreen';
 import ScreenHeader from '@/components/ui/ScreenHeader';
-import Colors from '@/constants/Colors';
+import { themedStyles, usePalette, useTheme } from '@/hooks/usePalette';
 import { cityService } from '@/services/city/service';
 import { Logger } from '@/services/logger';
 import { recommendationService } from '@/services/recommendation/service';
@@ -15,7 +15,6 @@ import {
 	KeyboardAvoidingView,
 	Platform,
 	ScrollView,
-	StyleSheet,
 	Text,
 	TouchableOpacity,
 	View
@@ -28,7 +27,6 @@ import PopularCities from '../components/create-trip/PopularCity';
 import { CityWithCriteria, useTripContext } from '../contexts/TripContext';
 import { City } from '../services/city/types';
 
-const palette = Colors.light
 const MAX_TRIP_CITIES = 5
 
 interface CriteriaModalState {
@@ -42,6 +40,9 @@ interface CriteriaModalState {
 }
 
 export default function CreateTripScreen() {
+	const palette = usePalette()
+	const styles = useStyles()
+	const theme = useTheme()
 	const {
 		selectedCities,
 		tripStartDate,
@@ -369,8 +370,8 @@ export default function CreateTripScreen() {
 											? 'spinner'
 											: 'default'
 									}
-									themeVariant="light"
-									textColor="#000000"
+									themeVariant={theme}
+									textColor={palette.text}
 									onValueChange={handleStartDateChange}
 									onDismiss={() => setShowDatePicker(false)}
 									minimumDate={new Date()}
@@ -431,7 +432,7 @@ export default function CreateTripScreen() {
 	)
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((palette) => ({
 	container: {
 		flex: 1,
 		backgroundColor: palette.backgroundSecondary,
@@ -470,4 +471,4 @@ const styles = StyleSheet.create({
 		alignItems: 'center',
 		marginTop: 8,
 	},
-})
+}))

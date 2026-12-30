@@ -1,8 +1,9 @@
+import { BRAND, ON_COLOR } from '@/constants/Colors'
+import { themedStyles, usePalette } from '@/hooks/usePalette'
 import { Ionicons } from '@expo/vector-icons'
 import React from 'react'
 import {
 	ActivityIndicator,
-	StyleSheet,
 	Text,
 	TextStyle,
 	TouchableOpacity,
@@ -32,6 +33,9 @@ export default function Button({
 	style,
 	textStyle,
 }: ButtonProps) {
+	const palette = usePalette()
+	const styles = useStyles()
+
 	const buttonStyle = [
 		styles.base,
 		styles[variant],
@@ -64,7 +68,7 @@ export default function Button({
 			{loading ? (
 				<ActivityIndicator
 					size="small"
-					color={variant === 'primary' ? '#fff' : '#6366f1'}
+					color={variant === 'primary' ? ON_COLOR : palette.primary}
 				/>
 			) : (
 				<>
@@ -83,7 +87,7 @@ export default function Button({
 	)
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((palette) => ({
 	base: {
 		flexDirection: 'row',
 		alignItems: 'center',
@@ -93,15 +97,15 @@ const styles = StyleSheet.create({
 
 	// Variants
 	primary: {
-		backgroundColor: '#6366f1',
+		backgroundColor: BRAND,
 	},
 	secondary: {
-		backgroundColor: '#e5e7eb',
+		backgroundColor: palette.secondary,
 	},
 	outline: {
 		backgroundColor: 'transparent',
 		borderWidth: 2,
-		borderColor: '#6366f1',
+		borderColor: palette.primary,
 	},
 	ghost: {
 		backgroundColor: 'transparent',
@@ -127,16 +131,16 @@ const styles = StyleSheet.create({
 		textAlign: 'center',
 	},
 	primaryText: {
-		color: '#fff',
+		color: ON_COLOR,
 	},
 	secondaryText: {
-		color: '#1f2937',
+		color: palette.text,
 	},
 	outlineText: {
-		color: '#6366f1',
+		color: palette.primary,
 	},
 	ghostText: {
-		color: '#6366f1',
+		color: palette.primary,
 	},
 
 	// Text sizes
@@ -161,4 +165,4 @@ const styles = StyleSheet.create({
 	icon: {
 		marginRight: 8,
 	},
-})
+}))

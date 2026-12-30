@@ -1,11 +1,10 @@
 import Button from '@/components/ui/Button'
 import CityPhoto from '@/components/ui/CityPhoto'
-import Colors from '@/constants/Colors'
+import { themedStyles, usePalette } from '@/hooks/usePalette'
 import { City } from '@/services/city/types'
 import { Criteria } from '@/services/recommendation/types'
 import { Ionicons } from '@expo/vector-icons'
 import {
-	StyleSheet,
 	Text,
 	TouchableOpacity,
 	View,
@@ -18,7 +17,6 @@ import Animated, {
 	withSpring,
 } from 'react-native-reanimated'
 
-const palette = Colors.light
 const CARD_GAP = 12
 
 interface CityWithCriteria {
@@ -55,6 +53,8 @@ export default function CreateTripPlanOverview({
 	maxCities,
 	isFinalizing,
 }: CreateTripPlanOverviewProps) {
+	const palette = usePalette()
+	const styles = useStyles()
 	if (selectedCities.length === 0) {
 		return null
 	}
@@ -236,7 +236,7 @@ export default function CreateTripPlanOverview({
 	)
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((palette) => ({
 	sectionTitle: {
 		marginBottom: 8,
 		fontSize: 22,
@@ -297,4 +297,4 @@ const styles = StyleSheet.create({
 		justifyContent: 'space-between',
 		marginVertical: 20,
 	},
-})
+}))

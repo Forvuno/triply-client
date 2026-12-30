@@ -1,7 +1,7 @@
 import Button from '@/components/ui/Button';
 import PhotoScreen from '@/components/ui/PhotoScreen';
 import RouteLine from '@/components/ui/RouteLine';
-import Colors from '@/constants/Colors';
+import { themedStyles, usePalette } from '@/hooks/usePalette';
 import { Logger } from '@/services/logger';
 import { formatDateOnly } from '@/utils/date';
 import { useRouter } from 'expo-router';
@@ -13,7 +13,6 @@ import {
 	AppState,
 	BackHandler,
 	Platform,
-	StyleSheet,
 	Text
 } from 'react-native';
 import { useTripContext } from '../contexts/TripContext';
@@ -23,8 +22,6 @@ import Constants, { ExecutionEnvironment } from 'expo-constants';
 
 type ExpoNotificationsModule = typeof import('expo-notifications')
 type NotificationSubscription = { remove: () => void }
-
-const palette = Colors.light
 
 const isExpoGo =
 	Constants.executionEnvironment === ExecutionEnvironment.StoreClient
@@ -56,6 +53,8 @@ const loadingSteps = [
 ]
 
 export default function TripLoadingScreen() {
+	const palette = usePalette()
+	const styles = useStyles()
 	const [currentStep, setCurrentStep] = useState(0)
 	const [fadeAnim] = useState(new Animated.Value(0))
 	const [notificationsEnabled, setNotificationsEnabled] = useState(false)
@@ -446,7 +445,7 @@ export default function TripLoadingScreen() {
 	)
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((palette) => ({
 	step: {
 		flexDirection: 'row',
 		alignItems: 'center',
@@ -469,4 +468,4 @@ const styles = StyleSheet.create({
 		lineHeight: 24,
 		color: palette.icon,
 	},
-})
+}))

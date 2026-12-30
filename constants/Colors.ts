@@ -21,24 +21,28 @@ const Colors = {
 		border: '#f1f5f9',
 		shadow: '#000000',
 		placeholder: '#475569',
+		selected: '#007AFF',
+		selectedBackground: '#f0f8ff',
 	},
 	dark: {
 		text: '#f9fafb',
 		background: '#1f2937',
-		backgroundSecondary: '#374151',
+		backgroundSecondary: '#111827',
 		tint: '#818cf8',
 		icon: '#d1d5db',
 		tabIconDefault: '#d1d5db',
 		tabIconSelected: '#818cf8',
 		primary: '#818cf8',
 		primaryLight: '#312e81',
-		secondary: '#4b5563',
+		secondary: '#374151',
 		success: '#34d399',
 		warning: '#fbbf24',
 		error: '#f87171',
 		border: '#374151',
 		shadow: '#000000',
 		placeholder: '#cbd5f5',
+		selected: '#60a5fa',
+		selectedBackground: '#1e3a5f',
 	},
 }
 
@@ -72,7 +76,10 @@ const CITY_COLORS = [
 	'#92400e', // ochre
 	'#4338ca', // indigo
 ]
+// The same in both themes: ON_COLOR is for text on photos, city colours and the brand colours.
+export const BRAND = '#6366f1'
 export const BRAND_DARK = '#4338ca'
+export const ON_COLOR = '#fff'
 
 export function getCityColor(city?: string): string {
 	if (!city) return BRAND_DARK

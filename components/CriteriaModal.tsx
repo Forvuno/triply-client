@@ -1,13 +1,12 @@
 import Button from '@/components/ui/Button'
 import PhotoScreen from '@/components/ui/PhotoScreen'
 import TextField from '@/components/ui/TextField'
-import Colors from '@/constants/Colors'
+import { themedStyles } from '@/hooks/usePalette'
 import { Criteria } from '@/services/recommendation/types'
 import React, { useCallback, useState } from 'react'
 import {
 	Alert,
 	Modal,
-	StyleSheet,
 	Text,
 	TouchableOpacity,
 	View,
@@ -34,7 +33,6 @@ interface CriteriaModalProps {
 	) => void
 }
 
-const palette = Colors.light
 const MAX_DURATION_DAYS = 15
 
 export default function CriteriaModal({
@@ -45,6 +43,7 @@ export default function CriteriaModal({
 	onClose,
 	onSubmit,
 }: CriteriaModalProps) {
+	const styles = useStyles()
 	const [budget, setBudget] = useState('')
 	const [duration, setDuration] = useState('')
 	const [selectedCriterias, setSelectedCriterias] = useState<Criteria[]>([])
@@ -206,6 +205,7 @@ export default function CriteriaModal({
 		<Modal
 			visible={visible}
 			animationType="slide"
+			// shortcut: on iOS a theme change made while this is open shows after it closes; overFullScreen avoids that but loses the white status bar
 			presentationStyle="fullScreen"
 			onRequestClose={handleClose}
 		>
@@ -351,7 +351,7 @@ export default function CriteriaModal({
 	)
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((palette) => ({
 	content: {
 		gap: 24,
 	},
@@ -383,7 +383,7 @@ const styles = StyleSheet.create({
 	categoryTitle: {
 		fontSize: 16,
 		fontWeight: '700',
-		color: '#1f2937',
+		color: palette.text,
 		textTransform: 'capitalize',
 	},
 	criteriaGrid: {
@@ -392,19 +392,19 @@ const styles = StyleSheet.create({
 		gap: 6,
 	},
 	criteriaCard: {
-		backgroundColor: '#f8f9fa',
+		backgroundColor: palette.backgroundSecondary,
 		padding: 8,
 		borderRadius: 12,
 		borderWidth: 2,
-		borderColor: '#e9ecef',
+		borderColor: palette.secondary,
 		position: 'relative',
 		width: '32%',
 		minHeight: 120,
 		maxHeight: 120,
 	},
 	criteriaCardSelected: {
-		borderColor: '#007AFF',
-		backgroundColor: '#f0f8ff',
+		borderColor: palette.selected,
+		backgroundColor: palette.selectedBackground,
 	},
 	criteriaIcon: {
 		fontSize: 16,
@@ -413,19 +413,19 @@ const styles = StyleSheet.create({
 	criteriaName: {
 		fontSize: 12,
 		fontWeight: '600',
-		color: '#333',
+		color: palette.text,
 		marginBottom: 4,
 	},
 	criteriaNameSelected: {
-		color: '#007AFF',
+		color: palette.selected,
 	},
 	criteriaDescription: {
 		fontSize: 10,
-		color: '#666',
+		color: palette.icon,
 		marginBottom: 8,
 	},
 	criteriaDescriptionSelected: {
-		color: '#555',
+		color: palette.text,
 	},
 	actions: {
 		flexDirection: 'row',
@@ -435,4 +435,4 @@ const styles = StyleSheet.create({
 		flex: 1,
 		paddingHorizontal: 12,
 	},
-})
+}))

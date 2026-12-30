@@ -3,8 +3,8 @@ import { TripMap } from '@/components/trip/TripMap'
 import Button from '@/components/ui/Button'
 import CityPhoto from '@/components/ui/CityPhoto'
 import PhotoScreen, { SCREEN_PADDING } from '@/components/ui/PhotoScreen'
-import Colors from '@/constants/Colors'
 import { useTripContext } from '@/contexts/TripContext'
+import { themedStyles, usePalette } from '@/hooks/usePalette'
 import { Logger } from '@/services/logger'
 import { tripService } from '@/services/trip/service'
 import { TripDetails } from '@/services/trip/types'
@@ -23,19 +23,18 @@ import {
 	Alert,
 	BackHandler,
 	ScrollView,
-	StyleSheet,
 	Text,
 	TouchableOpacity,
 	View,
 } from 'react-native'
-
-const palette = Colors.light
 
 const openStore = async () => {
 	await Linking.openURL(getStoreUrl())
 }
 
 export default function TripDetailsScreen() {
+	const palette = usePalette()
+	const styles = useStyles()
 	const router = useRouter()
 	const { tripId, from } = useLocalSearchParams<{
 		tripId?: string
@@ -291,7 +290,7 @@ export default function TripDetailsScreen() {
 	)
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((palette) => ({
 	container: {
 		flex: 1,
 		justifyContent: 'center',
@@ -334,4 +333,4 @@ const styles = StyleSheet.create({
 	cityTabTextSelected: {
 		color: palette.background,
 	},
-})
+}))

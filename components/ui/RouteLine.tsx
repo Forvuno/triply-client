@@ -1,8 +1,6 @@
-import Colors from '@/constants/Colors'
+import { themedStyles } from '@/hooks/usePalette'
 import React from 'react'
-import { StyleSheet, View } from 'react-native'
-
-const palette = Colors.light
+import { View } from 'react-native'
 
 interface RouteLineProps {
 	stops: number
@@ -11,6 +9,7 @@ interface RouteLineProps {
 }
 
 export default function RouteLine({ stops, reached }: RouteLineProps) {
+	const styles = useStyles()
 	return (
 		<View style={styles.line}>
 			{Array.from({ length: stops }, (_, stop) => {
@@ -42,7 +41,7 @@ export default function RouteLine({ stops, reached }: RouteLineProps) {
 	)
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((palette) => ({
 	line: {
 		flexDirection: 'row',
 		alignItems: 'center',
@@ -73,4 +72,4 @@ const styles = StyleSheet.create({
 	stopAhead: {
 		borderColor: palette.secondary,
 	},
-})
+}))

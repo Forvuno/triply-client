@@ -1,11 +1,9 @@
 import CityTile from '@/components/CityTile'
 import { SCREEN_PADDING } from '@/components/ui/PhotoScreen'
-import Colors from '@/constants/Colors'
+import { themedStyles } from '@/hooks/usePalette'
 import { City } from '@/services/city/types'
 import React from 'react'
-import { ScrollView, StyleSheet, Text, View } from 'react-native'
-
-const palette = Colors.light
+import { ScrollView, Text, View } from 'react-native'
 
 interface CityWithCriteria {
 	city: City
@@ -35,6 +33,7 @@ export default function PopularCities({
 	searchResults,
 	onCitySelect,
 }: PopularCitiesProps) {
+	const styles = useStyles()
 	// Only show popular destinations when not searching or when search returns no results
 	const shouldShow =
 		popularCities.length > 0 &&
@@ -74,7 +73,7 @@ export default function PopularCities({
 	)
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((palette) => ({
 	sectionTitle: {
 		marginBottom: 16,
 		fontSize: 22,
@@ -89,4 +88,4 @@ const styles = StyleSheet.create({
 		gap: 12,
 		paddingHorizontal: SCREEN_PADDING,
 	},
-})
+}))

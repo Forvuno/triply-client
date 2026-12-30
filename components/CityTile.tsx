@@ -1,11 +1,10 @@
 import CityPhoto, { PhotoLabel } from '@/components/ui/CityPhoto'
-import Colors from '@/constants/Colors'
+import { BRAND, ON_COLOR } from '@/constants/Colors'
 import { City } from '@/services/city/types'
 import { Ionicons } from '@expo/vector-icons'
 import React from 'react'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 
-const palette = Colors.light
 export const CITY_TILE_RATIO = 0.85
 
 interface CityTileProps {
@@ -45,7 +44,7 @@ export default function CityTile({
 						<Ionicons
 							name="checkmark"
 							size={20}
-							color={palette.background}
+							color={ON_COLOR}
 						/>
 					</View>
 				)}
@@ -69,12 +68,12 @@ const styles = StyleSheet.create({
 		fontSize: 18,
 		lineHeight: 24,
 		fontWeight: '700',
-		color: palette.background,
+		color: ON_COLOR,
 	},
 	country: {
 		fontSize: 14,
 		lineHeight: 18,
-		color: palette.background,
+		color: ON_COLOR,
 	},
 	check: {
 		position: 'absolute',
@@ -84,9 +83,9 @@ const styles = StyleSheet.create({
 		height: 32,
 		borderRadius: 16,
 		borderWidth: 2,
-		borderColor: palette.background,
+		borderColor: ON_COLOR,
 		alignItems: 'center',
 		justifyContent: 'center',
-		backgroundColor: palette.primary,
+		backgroundColor: BRAND,
 	},
 })

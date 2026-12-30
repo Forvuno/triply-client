@@ -1,9 +1,7 @@
-import Colors from '@/constants/Colors'
+import { themedStyles, usePalette } from '@/hooks/usePalette'
 import { Ionicons } from '@expo/vector-icons'
 import React from 'react'
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-
-const palette = Colors.light
+import { Text, TouchableOpacity, View } from 'react-native'
 
 interface ScreenHeaderProps {
 	title: string
@@ -16,6 +14,9 @@ export default function ScreenHeader({
 	subtitle,
 	onBack,
 }: ScreenHeaderProps) {
+	const palette = usePalette()
+	const styles = useStyles()
+
 	return (
 		<View style={styles.header}>
 			<TouchableOpacity
@@ -36,7 +37,7 @@ export default function ScreenHeader({
 	)
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((palette) => ({
 	header: {
 		flexDirection: 'row',
 		alignItems: 'center',
@@ -66,4 +67,4 @@ const styles = StyleSheet.create({
 		lineHeight: 20,
 		color: palette.icon,
 	},
-})
+}))

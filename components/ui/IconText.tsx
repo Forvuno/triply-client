@@ -1,9 +1,7 @@
-import Colors from '@/constants/Colors'
+import { usePalette } from '@/hooks/usePalette'
 import { Ionicons } from '@expo/vector-icons'
 import React from 'react'
 import { StyleProp, StyleSheet, Text, TextStyle, View } from 'react-native'
-
-const palette = Colors.light
 
 interface IconTextProps {
 	icon: React.ComponentProps<typeof Ionicons>['name']
@@ -14,10 +12,13 @@ interface IconTextProps {
 
 export default function IconText({
 	icon,
-	color = palette.icon,
+	color: givenColor,
 	style,
 	children,
 }: IconTextProps) {
+	const palette = usePalette()
+	const color = givenColor ?? palette.icon
+
 	return (
 		<View style={styles.row}>
 			<Ionicons name={icon} size={18} color={color} accessible={false} />

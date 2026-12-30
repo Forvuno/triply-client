@@ -3,8 +3,9 @@ import CityPhoto, { PhotoLabel } from '@/components/ui/CityPhoto'
 import IconText from '@/components/ui/IconText'
 import { SCREEN_PADDING } from '@/components/ui/PhotoScreen'
 import ScreenHeader from '@/components/ui/ScreenHeader'
-import Colors from '@/constants/Colors'
+import { ON_COLOR } from '@/constants/Colors'
 import { useTripContext } from '@/contexts/TripContext'
+import { themedStyles, usePalette } from '@/hooks/usePalette'
 import { Logger } from '@/services/logger'
 import { tripService } from '@/services/trip/service'
 import { MyTrip } from '@/services/trip/types'
@@ -15,16 +16,15 @@ import React, { useEffect, useState } from 'react'
 import {
 	ActivityIndicator,
 	ScrollView,
-	StyleSheet,
 	Text,
 	TouchableOpacity,
 	View,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-const palette = Colors.light
-
 export default function MyTripsScreen() {
+	const palette = usePalette()
+	const styles = useStyles()
 	const [trips, setTrips] = useState<MyTrip[]>([])
 	const [loading, setLoading] = useState(true)
 	const router = useRouter()
@@ -121,7 +121,7 @@ export default function MyTripsScreen() {
 										</Text>
 										<IconText
 											icon="calendar-outline"
-											color={palette.background}
+											color={ON_COLOR}
 											style={styles.dates}
 										>
 											{formatDateRange(
@@ -133,7 +133,7 @@ export default function MyTripsScreen() {
 										<View style={styles.facts}>
 											<IconText
 												icon="time-outline"
-												color={palette.background}
+												color={ON_COLOR}
 											>
 												{trip.totalDuration}{' '}
 												{trip.totalDuration === 1
@@ -142,7 +142,7 @@ export default function MyTripsScreen() {
 											</IconText>
 											<IconText
 												icon="cash-outline"
-												color={palette.background}
+												color={ON_COLOR}
 											>
 												$
 												{trip.totalBudget.toLocaleString(
@@ -151,7 +151,7 @@ export default function MyTripsScreen() {
 											</IconText>
 											<IconText
 												icon="location-outline"
-												color={palette.background}
+												color={ON_COLOR}
 											>
 												{trip.visitPlaceCounts || 0}{' '}
 												{trip.visitPlaceCounts === 1
@@ -170,7 +170,7 @@ export default function MyTripsScreen() {
 	)
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((palette) => ({
 	container: {
 		flex: 1,
 		backgroundColor: palette.backgroundSecondary,
@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
 		fontWeight: '800',
 		letterSpacing: -0.4,
 		marginBottom: 4,
-		color: palette.background,
+		color: ON_COLOR,
 	},
 	dates: {
 		fontSize: 16,
@@ -231,4 +231,4 @@ const styles = StyleSheet.create({
 		columnGap: 16,
 		marginTop: 4,
 	},
-})
+}))

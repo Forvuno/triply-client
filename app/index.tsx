@@ -1,12 +1,10 @@
-import Colors, { BRAND_DARK } from '@/constants/Colors'
+import { BRAND_DARK, ON_COLOR } from '@/constants/Colors'
 import { authService } from '@/services/auth/service'
 import { isOnboardingCompleted } from '@/utils/onboarding'
 import { useRouter } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { ActivityIndicator, StyleSheet, Text } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-
-const palette = Colors.light
 
 export default function Index() {
 	const router = useRouter()
@@ -45,7 +43,7 @@ export default function Index() {
 			<SafeAreaView style={styles.container}>
 				<Text style={styles.wordmark}>Triply</Text>
 				<ActivityIndicator
-					color={palette.background}
+					color={ON_COLOR}
 					accessibilityLabel="Loading"
 				/>
 			</SafeAreaView>
@@ -67,6 +65,6 @@ const styles = StyleSheet.create({
 		fontSize: 44,
 		fontWeight: '800',
 		letterSpacing: -0.8,
-		color: palette.background,
+		color: ON_COLOR,
 	},
 })

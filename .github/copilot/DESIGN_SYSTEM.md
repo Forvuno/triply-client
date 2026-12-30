@@ -23,6 +23,14 @@ This document outlines the modern, user-friendly design system implemented for t
 
 ## Color Palette
 
+The app follows the phone's light or dark setting. The values below are the light theme; both palettes are in `constants/Colors.ts`, and `hooks/usePalette.ts` gives styles the right one.
+
+### Dark theme
+- **Background**: `#111827`, **Surface**: `#1f2937`, **Borders**: `#374151`
+- **Text Primary**: `#f9fafb`, **Text Secondary**: `#d1d5db`
+- **Primary** (links, icons): `#818cf8`; the primary button stays `#6366f1` with white text
+- Photos, city colours and the brand hero are the same in both themes
+
 ### Primary Colors
 - **Primary**: `#6366f1` (Indigo 500)
 - **Brand Dark**: `#4338ca` (Indigo 700)
@@ -143,16 +151,12 @@ This document outlines the modern, user-friendly design system implemented for t
 
 ## Future Enhancements
 
-1. **Dark Mode Support**
-   - Comprehensive dark theme implementation
-   - Automatic system theme detection
-
-2. **Animations**
+1. **Animations**
    - Micro-interactions for enhanced user experience
    - Page transition animations
    - Loading state animations
 
-3. **Advanced Components**
+2. **Advanced Components**
    - Custom date picker with improved UX
    - Enhanced image components with lazy loading
    - Advanced form validation with visual feedback

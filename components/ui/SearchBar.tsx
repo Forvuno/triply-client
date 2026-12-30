@@ -1,8 +1,8 @@
 import { usePlaceholderColor } from '@/hooks/usePlaceholderColor'
+import { themedStyles, usePalette } from '@/hooks/usePalette'
 import { Ionicons } from '@expo/vector-icons'
 import React from 'react'
 import {
-	StyleSheet,
 	TextInput,
 	TextInputProps,
 	TouchableOpacity,
@@ -26,6 +26,8 @@ export default function SearchBar({
 	placeholderTextColor,
 	...textInputProps
 }: SearchBarProps) {
+	const palette = usePalette()
+	const styles = useStyles()
 	const defaultPlaceholderColor = usePlaceholderColor()
 
 	const containerStyles = [
@@ -56,39 +58,39 @@ export default function SearchBar({
 					accessibilityRole="button"
 					accessibilityLabel="Search"
 				>
-					<Ionicons name="search" size={22} color="#6366f1" />
+					<Ionicons name="search" size={22} color={palette.primary} />
 				</TouchableOpacity>
 			)}
 		</View>
 	)
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((palette) => ({
 	container: {
 		flexDirection: 'row',
 		alignItems: 'center',
 		borderRadius: 16,
-		backgroundColor: '#fff',
+		backgroundColor: palette.background,
 	},
 
 	// Variants
 	default: {
 		borderWidth: 1,
-		borderColor: '#f1f5f9',
+		borderColor: palette.border,
 	},
 	elevated: {
-		shadowColor: '#000',
+		shadowColor: palette.shadow,
 		shadowOffset: { width: 0, height: 4 },
 		shadowOpacity: 0.1,
 		shadowRadius: 8,
 		elevation: 4,
 		borderWidth: 1,
-		borderColor: '#f1f5f9',
+		borderColor: palette.border,
 	},
 	filled: {
-		backgroundColor: '#f8f9fa',
+		backgroundColor: palette.backgroundSecondary,
 		borderWidth: 1,
-		borderColor: '#e5e7eb',
+		borderColor: palette.secondary,
 	},
 
 	// Sizes
@@ -105,7 +107,7 @@ const styles = StyleSheet.create({
 	input: {
 		flex: 1,
 		fontSize: 16,
-		color: '#1f2937',
+		color: palette.text,
 		paddingHorizontal: 16,
 		paddingVertical: 0,
 	},
@@ -138,4 +140,4 @@ const styles = StyleSheet.create({
 		width: 56,
 		height: 56,
 	},
-})
+}))
